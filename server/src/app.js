@@ -7,6 +7,7 @@ import {
   notFoundHandler,
 } from './middleware/error.middleware.js';
 import authRoutes from './routes/auth.routes.js';
+import dashboardRoutes from './routes/dashboard.routes.js';
 import healthRoutes from './routes/health.routes.js';
 import projectRoutes from './routes/project.routes.js';
 
@@ -24,6 +25,7 @@ app.use(cookieParser());
 
 app.use('/api/health', healthRoutes);
 app.use('/api/auth', authRoutes);
+app.use('/api/dashboard', dashboardRoutes);
 app.use('/api/projects', projectRoutes);
 
 app.use(notFoundHandler);

@@ -1,1 +1,39 @@
-@import 'tailwindcss';
+@import "tailwindcss";
+
+@theme {
+  --color-priority-low-bg: #F0F0FB;
+  --color-priority-low-text: #434655;
+  --color-priority-medium-bg: #DBE1FF;
+  --color-priority-medium-text: #003EA8;
+  --color-priority-high-bg: #FFEDE7;
+  --color-priority-high-text: #943700;
+  --color-priority-critical-bg: #FFDAD6;
+  --color-priority-critical-text: #93000A;
+
+  --color-status-todo: #737686;
+  --color-status-progress: #2563EB;
+  --color-status-review: #C9510D;
+  --color-status-completed: #0F766E;
+  --color-status-completed-bg: #CCFBF1;
+  --color-status-completed-text: #115E59;
+
+  --color-light-primary: #004AC6;
+  --color-light-on-primary: #FFFFFF;
+  --color-light-primary-container: #2563EB;
+  --color-light-secondary-container: #DBE1FF;
+  --color-light-on-secondary-container: #002A78;
+  --color-light-error: #BA1A1A;
+  --color-light-error-container: #FFDAD6;
+  --color-light-on-error-container: #93000A;
+
+  --color-light-surface: #FAF8FF;
+  --color-light-surface-container-lowest: #FFFFFF;
+  --color-light-surface-container-low: #F3F3FE;
+  --color-light-surface-container: #EDEDF9;
+  --color-light-on-surface: #191B23;
+  --color-light-on-surface-variant: #434655;
+  --color-light-outline-variant: #C3C6D7;
+
+  --font-body: "Inter", sans-serif;
+  --font-mono: "Source Code Pro", monospace;
+}
