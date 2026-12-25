@@ -8,12 +8,14 @@ import {
 import { Alert } from '../components/common/Alert.jsx';
 import { LoadingScreen } from '../components/common/LoadingScreen.jsx';
 import { TaskForm } from '../components/tasks/TaskForm.jsx';
+import { useToast } from '../hooks/useToast.js';
 import { getApiErrorMessage } from '../services/api.js';
 import { fetchProjects } from '../services/projectService.js';
 import { createTask, fetchTask, updateTask } from '../services/taskService.js';
 
 export function TaskFormPage() {
   const navigate = useNavigate();
+  const toast = useToast();
   const { taskId } = useParams();
   const [searchParams] = useSearchParams();
   const projectId = searchParams.get('project') || '';
@@ -52,9 +54,12 @@ export function TaskFormPage() {
       const result = task
         ? await updateTask(taskId, values)
         : await createTask(values);
+      toast.success(task ? 'Task updated.' : 'Task created.');
       navigate(`/tasks/${result.id}`, { replace: true });
     } catch (requestError) {
-      setError(getApiErrorMessage(requestError));
+      const message = getApiErrorMessage(requestError);
+      setError(message);
+      toast.error(message);
     } finally {
       setSubmitting(false);
     }

@@ -1,6 +1,14 @@
 import { AUTH_COOKIE_NAME } from '../middleware/auth.middleware.js';
-import { loginUser, registerUser } from '../services/auth.service.js';
-import { loginSchema, registerSchema } from '../validators/auth.validator.js';
+import {
+  loginUser,
+  registerUser,
+  updateUserProfile,
+} from '../services/auth.service.js';
+import {
+  loginSchema,
+  registerSchema,
+  updateProfileSchema,
+} from '../validators/auth.validator.js';
 
 const COOKIE_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
 
@@ -73,4 +81,20 @@ export function getMe(req, res) {
   res.status(200).json({
     user: req.user.toSafeObject(),
   });
+}
+
+/**
+ * PATCH /api/auth/profile
+ */
+export async function updateProfile(req, res, next) {
+  try {
+    const validated = updateProfileSchema.parse(req.body);
+    const { user } = await updateUserProfile(req.user._id, validated);
+    res.status(200).json({
+      message: 'Profile updated successfully.',
+      user,
+    });
+  } catch (error) {
+    next(error);
+  }
 }
