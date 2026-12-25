@@ -5,6 +5,9 @@ import { AuthProvider } from './context/AuthContext.jsx';
 import { AppLayout } from './layouts/AppLayout.jsx';
 import { DashboardPage } from './pages/DashboardPage.jsx';
 import { LoginPage } from './pages/LoginPage.jsx';
+import { ProjectDetailsPage } from './pages/ProjectDetailsPage.jsx';
+import { ProjectFormPage } from './pages/ProjectFormPage.jsx';
+import { ProjectsPage } from './pages/ProjectsPage.jsx';
 import { RegisterPage } from './pages/RegisterPage.jsx';
 
 export default function App() {
@@ -20,6 +23,16 @@ export default function App() {
           <Route element={<ProtectedRoute />}>
             <Route element={<AppLayout />}>
               <Route path="/dashboard" element={<DashboardPage />} />
+              <Route path="/projects" element={<ProjectsPage />} />
+              <Route path="/projects/new" element={<ProjectFormPage />} />
+              <Route
+                path="/projects/:projectId"
+                element={<ProjectDetailsPage />}
+              />
+              <Route
+                path="/projects/:projectId/edit"
+                element={<ProjectFormPage />}
+              />
             </Route>
           </Route>
 
