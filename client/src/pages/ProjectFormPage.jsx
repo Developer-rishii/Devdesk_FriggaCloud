@@ -4,6 +4,7 @@ import { Alert } from '../components/common/Alert.jsx';
 import { LoadingScreen } from '../components/common/LoadingScreen.jsx';
 import { ProjectForm } from '../components/projects/ProjectForm.jsx';
 import { useAuth } from '../hooks/useAuth.js';
+import { useToast } from '../hooks/useToast.js';
 import { getApiErrorMessage } from '../services/api.js';
 import {
   createProject,
@@ -13,6 +14,7 @@ import {
 
 export function ProjectFormPage() {
   const navigate = useNavigate();
+  const toast = useToast();
   const { projectId } = useParams();
   const { user } = useAuth();
   const [project, setProject] = useState(null);
@@ -46,9 +48,12 @@ export function ProjectFormPage() {
       const result = project
         ? await updateProject(projectId, values)
         : await createProject(values);
+      toast.success(project ? 'Project updated.' : 'Project created.');
       navigate(`/projects/${result.id}`, { replace: true });
     } catch (requestError) {
-      setError(getApiErrorMessage(requestError));
+      const message = getApiErrorMessage(requestError);
+      setError(message);
+      toast.error(message);
     } finally {
       setSubmitting(false);
     }

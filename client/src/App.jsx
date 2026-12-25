@@ -2,11 +2,13 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { ProtectedRoute } from './components/common/ProtectedRoute.jsx';
 import { PublicRoute } from './components/common/PublicRoute.jsx';
 import { AuthProvider } from './context/AuthContext.jsx';
+import { ToastProvider } from './context/ToastContext.jsx';
 import { AppLayout } from './layouts/AppLayout.jsx';
 import { DashboardPage } from './pages/DashboardPage.jsx';
 import { HomePage } from './pages/HomePage.jsx';
 import { KanbanPage } from './pages/KanbanPage.jsx';
 import { LoginPage } from './pages/LoginPage.jsx';
+import { ProfilePage } from './pages/ProfilePage.jsx';
 import { ProjectDetailsPage } from './pages/ProjectDetailsPage.jsx';
 import { ProjectFormPage } from './pages/ProjectFormPage.jsx';
 import { ProjectsPage } from './pages/ProjectsPage.jsx';
@@ -18,8 +20,9 @@ import { TasksPage } from './pages/TasksPage.jsx';
 export default function App() {
   return (
     <BrowserRouter>
-      <AuthProvider>
-        <Routes>
+      <ToastProvider>
+        <AuthProvider>
+          <Routes>
           <Route path="/" element={<HomePage />} />
 
           <Route element={<PublicRoute />}>
@@ -31,6 +34,7 @@ export default function App() {
             <Route element={<AppLayout />}>
               <Route path="/dashboard" element={<DashboardPage />} />
               <Route path="/kanban" element={<KanbanPage />} />
+              <Route path="/profile" element={<ProfilePage />} />
               <Route path="/projects" element={<ProjectsPage />} />
               <Route path="/projects/new" element={<ProjectFormPage />} />
               <Route
@@ -49,8 +53,9 @@ export default function App() {
           </Route>
 
           <Route path="*" element={<Navigate to="/dashboard" replace />} />
-        </Routes>
-      </AuthProvider>
+          </Routes>
+        </AuthProvider>
+      </ToastProvider>
     </BrowserRouter>
   );
 }

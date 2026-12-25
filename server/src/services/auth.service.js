@@ -41,3 +41,20 @@ export async function loginUser({ email, password }) {
     token,
   };
 }
+
+/**
+ * Update authenticated user's profile fields (name, avatarUrl, coverUrl).
+ */
+export async function updateUserProfile(userId, updates) {
+  const user = await User.findByIdAndUpdate(
+    userId,
+    { $set: updates },
+    { new: true, runValidators: true }
+  );
+  if (!user) {
+    throw new AppError('User account not found.', 404);
+  }
+  return {
+    user: user.toSafeObject(),
+  };
+}

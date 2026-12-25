@@ -4,6 +4,7 @@ import {
   loginUser,
   logoutUser,
   registerUser,
+  updateUserProfile,
 } from '../services/authService.js';
 import { AuthContext } from './authContext.js';
 
@@ -46,6 +47,12 @@ export function AuthProvider({ children }) {
     }
   }, []);
 
+  const updateProfile = useCallback(async (payload) => {
+    const data = await updateUserProfile(payload);
+    setUser(data.user);
+    return data;
+  }, []);
+
   return (
     <AuthContext.Provider
       value={{
@@ -55,6 +62,7 @@ export function AuthProvider({ children }) {
         register,
         login,
         logout,
+        updateProfile,
         checkAuth,
       }}
     >

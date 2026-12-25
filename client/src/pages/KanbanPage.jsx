@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useOutletContext } from 'react-router-dom';
 import { Alert } from '../components/common/Alert.jsx';
 import { KanbanColumn } from '../components/kanban/KanbanColumn.jsx';
+import { useToast } from '../hooks/useToast.js';
 import { getApiErrorMessage } from '../services/api.js';
 import { fetchProjects } from '../services/projectService.js';
 import { fetchTasks, updateTaskStatus } from '../services/taskService.js';
@@ -36,6 +37,7 @@ const KANBAN_COLUMNS = [
 export function KanbanPage() {
   const outletContext = useOutletContext() || {};
   const searchQuery = (outletContext.searchQuery || '').trim().toLowerCase();
+  const toast = useToast();
 
   const [tasks, setTasks] = useState([]);
   const [projects, setProjects] = useState([]);
@@ -49,7 +51,7 @@ export function KanbanPage() {
     setError('');
     try {
       const [taskList, projectList] = await Promise.all([
-        fetchTasks(selectedProjectId ? { projectId: selectedProjectId } : {}),
+        fetchTasks(selectedProjectId ? { project: selectedProjectId } : {}),
         fetchProjects(),
       ]);
       setTasks(taskList);
@@ -81,9 +83,12 @@ export function KanbanPage() {
       setTasks((prev) =>
         prev.map((t) => (t.id === taskId ? { ...t, ...updated } : t))
       );
+      toast.success(`Moved "${target.title}" to ${nextStatus}`);
     } catch (err) {
       setTasks(previousTasks);
-      setError(getApiErrorMessage(err, 'Unable to update task status.'));
+      const message = getApiErrorMessage(err, 'Unable to update task status.');
+      setError(message);
+      toast.error(message);
     } finally {
       setUpdatingTaskId(null);
     }

@@ -5,6 +5,7 @@ import { Button } from '../components/common/Button.jsx';
 import { FormInput } from '../components/common/FormInput.jsx';
 import { LoadingScreen } from '../components/common/LoadingScreen.jsx';
 import { useAuth } from '../hooks/useAuth.js';
+import { useToast } from '../hooks/useToast.js';
 import { getApiErrorMessage } from '../services/api.js';
 import {
   addProjectMember,
@@ -24,6 +25,7 @@ const statusLabels = {
 export function ProjectDetailsPage() {
   const { projectId } = useParams();
   const { user } = useAuth();
+  const toast = useToast();
   const navigate = useNavigate();
   const [project, setProject] = useState(null);
   const [email, setEmail] = useState('');
@@ -61,8 +63,11 @@ export function ProjectDetailsPage() {
     try {
       setProject(await addProjectMember(projectId, parsed.data.email));
       setEmail('');
+      toast.success('Member added to project.');
     } catch (requestError) {
-      setError(getApiErrorMessage(requestError));
+      const message = getApiErrorMessage(requestError);
+      setError(message);
+      toast.error(message);
     } finally {
       setSavingMember(false);
     }
@@ -72,8 +77,11 @@ export function ProjectDetailsPage() {
     setError('');
     try {
       setProject(await removeProjectMember(projectId, memberId));
+      toast.success('Member removed.');
     } catch (requestError) {
-      setError(getApiErrorMessage(requestError));
+      const message = getApiErrorMessage(requestError);
+      setError(message);
+      toast.error(message);
     }
   }
 
@@ -82,9 +90,12 @@ export function ProjectDetailsPage() {
     setError('');
     try {
       await deleteProject(projectId);
+      toast.success('Project deleted.');
       navigate('/projects', { replace: true });
     } catch (requestError) {
-      setError(getApiErrorMessage(requestError));
+      const message = getApiErrorMessage(requestError);
+      setError(message);
+      toast.error(message);
     }
   }
 
