@@ -17,7 +17,7 @@ export const registerSchema = z.object({
     .max(128, 'Password cannot exceed 128 characters')
     .refine(
       (password) => Buffer.byteLength(password, 'utf8') <= 72,
-      'Password cannot exceed 72 UTF-8 bytes',
+      'Password cannot exceed 72 UTF-8 bytes'
     ),
 });
 
@@ -32,6 +32,33 @@ export const loginSchema = z.object({
     .min(1, 'Password is required')
     .refine(
       (password) => Buffer.byteLength(password, 'utf8') <= 72,
-      'Password cannot exceed 72 UTF-8 bytes',
+      'Password cannot exceed 72 UTF-8 bytes'
     ),
 });
+
+const imageStringSchema = z
+  .string()
+  .max(3_000_000, 'Image payload is too large (max ~2MB)')
+  .refine(
+    (val) =>
+      val === '' ||
+      val.startsWith('data:image/') ||
+      val.startsWith('https://') ||
+      val.startsWith('http://'),
+    'Must be a valid image data URL or HTTP(S) URL'
+  );
+
+export const updateProfileSchema = z
+  .object({
+    name: z
+      .string()
+      .trim()
+      .min(2, 'Name must be at least 2 characters')
+      .max(80, 'Name cannot exceed 80 characters')
+      .optional(),
+    avatarUrl: imageStringSchema.optional(),
+    coverUrl: imageStringSchema.optional(),
+  })
+  .refine((data) => Object.keys(data).length > 0, {
+    message: 'At least one profile field must be provided',
+  });

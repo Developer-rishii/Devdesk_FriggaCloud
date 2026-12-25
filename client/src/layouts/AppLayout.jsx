@@ -24,6 +24,7 @@ function getPageTitle(pathname) {
   if (pathname.startsWith('/projects')) return 'Projects';
   if (pathname.startsWith('/tasks')) return 'Tasks';
   if (pathname.startsWith('/kanban')) return 'Kanban Board';
+  if (pathname.startsWith('/profile')) return 'Profile';
   return 'Dashboard';
 }
 
@@ -66,7 +67,7 @@ export function AppLayout() {
         aria-label="Primary Navigation"
         className={`fixed inset-y-0 left-0 z-40 w-60 ${
           sidebarCollapsed ? 'lg:w-[76px]' : 'lg:w-60'
-        } bg-light-surface-container-lowest border-r border-light-outline-variant flex flex-col justify-between transform transition-all duration-200 lg:translate-x-0 lg:static lg:shrink-0 ${
+        } bg-light-surface-container-lowest border-r border-light-outline-variant flex flex-col justify-between transform transition-all duration-200 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 lg:shrink-0 overflow-y-auto ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
@@ -248,15 +249,31 @@ export function AppLayout() {
         </div>
 
         <div className="p-4 border-t border-light-outline-variant flex flex-col gap-2">
-          <div
+          <NavLink
+            to="/profile"
+            onClick={() => setSidebarOpen(false)}
             title={`${user?.name || ''} (${user?.role || 'developer'})`}
-            className={`flex items-center ${
-              sidebarCollapsed ? 'lg:justify-center lg:px-1' : 'gap-2.5 px-2.5'
-            } py-2 rounded-lg bg-light-surface-container-low border border-light-outline-variant`}
+            className={({ isActive }) =>
+              `flex items-center ${
+                sidebarCollapsed ? 'lg:justify-center lg:px-1' : 'gap-2.5 px-2.5'
+              } py-2 rounded-lg border transition-colors ${
+                isActive
+                  ? 'bg-light-secondary-container text-light-on-secondary-container border-light-outline-variant'
+                  : 'bg-light-surface-container-low border-light-outline-variant hover:border-light-primary'
+              }`
+            }
           >
-            <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-light-secondary-container text-light-on-secondary-container text-xs font-semibold shrink-0">
-              {initials}
-            </span>
+            {user?.avatarUrl ? (
+              <img
+                src={user.avatarUrl}
+                alt={user?.name || 'User avatar'}
+                className="w-8 h-8 rounded-full object-cover shrink-0"
+              />
+            ) : (
+              <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-light-secondary-container text-light-on-secondary-container text-xs font-semibold shrink-0">
+                {initials}
+              </span>
+            )}
             <div className={`min-w-0 flex-1 ${sidebarCollapsed ? 'lg:hidden' : ''}`}>
               <p className="text-xs font-semibold text-light-on-surface truncate">
                 {user?.name}
@@ -265,7 +282,7 @@ export function AppLayout() {
                 {user?.role || 'developer'}
               </p>
             </div>
-          </div>
+          </NavLink>
 
           <button
             type="button"
@@ -344,12 +361,22 @@ export function AppLayout() {
               <span>+ New Project</span>
             </Link>
 
-            <span
-              title={user?.name}
-              className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-secondary-container text-light-on-secondary-container border border-light-outline-variant text-xs font-semibold shrink-0"
+            <Link
+              to="/profile"
+              title={`${user?.name || 'User'} profile`}
+              aria-label="User profile"
+              className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-secondary-container text-light-on-secondary-container border border-light-outline-variant text-xs font-semibold shrink-0 overflow-hidden hover:ring-2 hover:ring-light-primary transition"
             >
-              {initials}
-            </span>
+              {user?.avatarUrl ? (
+                <img
+                  src={user.avatarUrl}
+                  alt={user?.name || 'User avatar'}
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                initials
+              )}
+            </Link>
           </div>
         </header>
 

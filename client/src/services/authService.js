@@ -19,3 +19,8 @@ export async function fetchCurrentUser() {
   const { data } = await api.get('/auth/me');
   return data;
 }
+
+export async function updateUserProfile(payload) {
+  const { data } = await api.patch('/auth/profile', payload);
+  return data;
+}

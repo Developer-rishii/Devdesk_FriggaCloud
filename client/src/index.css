@@ -70,3 +70,11 @@
   transform: translateY(-1px);
   box-shadow: 0 10px 24px -4px rgba(0, 74, 198, 0.48);
 }
+
+.profile-cover-mesh {
+  background:
+    radial-gradient(ellipse 60% 90% at 15% 20%, rgba(219, 225, 255, 0.95), transparent 65%),
+    radial-gradient(ellipse 55% 85% at 52% 45%, rgba(255, 219, 205, 0.9), transparent 65%),
+    radial-gradient(ellipse 55% 95% at 88% 25%, rgba(37, 99, 235, 0.38), transparent 65%),
+    linear-gradient(120deg, #dbe1ff 0%, #ffdbcd 52%, #b4c5ff 100%);
+}

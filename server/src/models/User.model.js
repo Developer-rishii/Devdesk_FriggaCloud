@@ -31,6 +31,14 @@ const userSchema = new mongoose.Schema(
       enum: ['member', 'developer', 'manager'],
       default: 'developer',
     },
+    avatarUrl: {
+      type: String,
+      default: '',
+    },
+    coverUrl: {
+      type: String,
+      default: '',
+    },
   },
   {
     timestamps: true,
@@ -57,6 +65,8 @@ userSchema.methods.toSafeObject = function toSafeObject() {
     name: this.name,
     email: this.email,
     role: this.role,
+    avatarUrl: this.avatarUrl || '',
+    coverUrl: this.coverUrl || '',
     createdAt: this.createdAt,
   };
 };

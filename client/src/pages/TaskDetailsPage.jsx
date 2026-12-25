@@ -4,6 +4,7 @@ import { Alert } from '../components/common/Alert.jsx';
 import { Button } from '../components/common/Button.jsx';
 import { LoadingScreen } from '../components/common/LoadingScreen.jsx';
 import { useAuth } from '../hooks/useAuth.js';
+import { useToast } from '../hooks/useToast.js';
 import { getApiErrorMessage } from '../services/api.js';
 import {
   deleteTask,
@@ -14,6 +15,7 @@ import {
 export function TaskDetailsPage() {
   const { taskId } = useParams();
   const { user } = useAuth();
+  const toast = useToast();
   const navigate = useNavigate();
   const [task, setTask] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -40,8 +42,11 @@ export function TaskDetailsPage() {
     setError('');
     try {
       setTask(await updateTaskStatus(taskId, status));
+      toast.success(`Status updated to ${status}.`);
     } catch (requestError) {
-      setError(getApiErrorMessage(requestError));
+      const message = getApiErrorMessage(requestError);
+      setError(message);
+      toast.error(message);
     }
   }
 
@@ -50,9 +55,12 @@ export function TaskDetailsPage() {
     setError('');
     try {
       await deleteTask(taskId);
+      toast.success('Task deleted.');
       navigate('/tasks', { replace: true });
     } catch (requestError) {
-      setError(getApiErrorMessage(requestError));
+      const message = getApiErrorMessage(requestError);
+      setError(message);
+      toast.error(message);
     }
   }
 
