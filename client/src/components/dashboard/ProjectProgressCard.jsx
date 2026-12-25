@@ -38,7 +38,8 @@ export function ProjectProgressCard({ projects }) {
         <div className="flex flex-col gap-4">
           {projects.map((project) => {
             const pct = Math.min(100, Math.max(0, project.progress ?? 0));
-            const barClass = BAR_COLOR_BY_STATUS[project.status] || 'bg-status-progress';
+            const barClass =
+              BAR_COLOR_BY_STATUS[project.status] || 'bg-status-progress';
 
             return (
               <Link

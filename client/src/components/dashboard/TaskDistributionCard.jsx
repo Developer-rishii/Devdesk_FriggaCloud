@@ -2,10 +2,30 @@ const RADIUS = 46;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 
 const SEGMENTS = [
-  { key: 'Completed', label: 'Completed', stroke: 'stroke-status-completed', dot: 'bg-status-completed' },
-  { key: 'In Progress', label: 'In Progress', stroke: 'stroke-status-progress', dot: 'bg-status-progress' },
-  { key: 'In Review', label: 'In Review', stroke: 'stroke-status-review', dot: 'bg-status-review' },
-  { key: 'Todo', label: 'Todo', stroke: 'stroke-status-todo', dot: 'bg-status-todo' },
+  {
+    key: 'Completed',
+    label: 'Completed',
+    stroke: 'stroke-status-completed',
+    dot: 'bg-status-completed',
+  },
+  {
+    key: 'In Progress',
+    label: 'In Progress',
+    stroke: 'stroke-status-progress',
+    dot: 'bg-status-progress',
+  },
+  {
+    key: 'In Review',
+    label: 'In Review',
+    stroke: 'stroke-status-review',
+    dot: 'bg-status-review',
+  },
+  {
+    key: 'Todo',
+    label: 'Todo',
+    stroke: 'stroke-status-todo',
+    dot: 'bg-status-todo',
+  },
 ];
 
 export function TaskDistributionCard({ distribution }) {
@@ -62,7 +82,7 @@ export function TaskDistributionCard({ distribution }) {
                     strokeDasharray={`${arc.length.toFixed(2)} ${CIRCUMFERENCE.toFixed(2)}`}
                     strokeDashoffset={arc.offset.toFixed(2)}
                   />
-                )
+                ),
             )}
           </svg>
           <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
@@ -83,7 +103,9 @@ export function TaskDistributionCard({ distribution }) {
             <div key={key} className="flex items-center justify-between">
               <span className="flex items-center gap-1.5">
                 <span className={`w-2 h-2 rounded-full ${seg.dot}`} />
-                <span className="text-xs text-light-on-surface-variant">{seg.label}</span>
+                <span className="text-xs text-light-on-surface-variant">
+                  {seg.label}
+                </span>
               </span>
               <span className="text-xs font-medium text-light-on-surface tabular-nums">
                 {counts[key] ?? 0}

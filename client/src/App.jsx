@@ -9,6 +9,9 @@ import { ProjectDetailsPage } from './pages/ProjectDetailsPage.jsx';
 import { ProjectFormPage } from './pages/ProjectFormPage.jsx';
 import { ProjectsPage } from './pages/ProjectsPage.jsx';
 import { RegisterPage } from './pages/RegisterPage.jsx';
+import { TaskDetailsPage } from './pages/TaskDetailsPage.jsx';
+import { TaskFormPage } from './pages/TaskFormPage.jsx';
+import { TasksPage } from './pages/TasksPage.jsx';
 
 export default function App() {
   return (
@@ -33,6 +36,10 @@ export default function App() {
                 path="/projects/:projectId/edit"
                 element={<ProjectFormPage />}
               />
+              <Route path="/tasks" element={<TasksPage />} />
+              <Route path="/tasks/new" element={<TaskFormPage />} />
+              <Route path="/tasks/:taskId" element={<TaskDetailsPage />} />
+              <Route path="/tasks/:taskId/edit" element={<TaskFormPage />} />
             </Route>
           </Route>
 

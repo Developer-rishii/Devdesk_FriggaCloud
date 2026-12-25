@@ -136,6 +136,12 @@ export function ProjectDetailsPage() {
             </Button>
           </div>
         )}
+        <Link
+          to={`/tasks/new?project=${project.id}`}
+          className="inline-flex items-center justify-center rounded-lg bg-light-primary px-3.5 py-2.5 text-sm font-medium text-light-on-primary"
+        >
+          Add task
+        </Link>
       </div>
 
       <Alert message={error} />

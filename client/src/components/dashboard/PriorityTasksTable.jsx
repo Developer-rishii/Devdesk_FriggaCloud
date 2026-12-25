@@ -17,12 +17,14 @@ const STATUS_DOT = {
 };
 
 function getInitials(name = '') {
-  return name
-    .split(' ')
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0].toUpperCase())
-    .join('') || 'UN';
+  return (
+    name
+      .split(' ')
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part[0].toUpperCase())
+      .join('') || 'UN'
+  );
 }
 
 function formatDueDate(dateValue) {
@@ -38,7 +40,8 @@ export function PriorityTasksTable({ tasks, searchQuery = '' }) {
 
   const query = searchQuery.trim().toLowerCase();
   const filteredTasks = (tasks || []).filter((task) => {
-    const matchesPriority = priorityFilter === 'all' || task.priority === priorityFilter;
+    const matchesPriority =
+      priorityFilter === 'all' || task.priority === priorityFilter;
     const matchesSearch =
       !query ||
       task.title.toLowerCase().includes(query) ||
@@ -53,7 +56,11 @@ export function PriorityTasksTable({ tasks, searchQuery = '' }) {
         <h2 className="text-lg font-semibold text-light-on-surface">
           High Priority Tasks
         </h2>
-        <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter by priority">
+        <div
+          className="flex flex-wrap items-center gap-1.5"
+          role="group"
+          aria-label="Filter by priority"
+        >
           {PRIORITY_FILTERS.map((filter) => {
             const isActive = priorityFilter === filter;
             return (
@@ -81,24 +88,58 @@ export function PriorityTasksTable({ tasks, searchQuery = '' }) {
               No matching tasks found
             </p>
             <p className="mt-1 text-xs text-light-on-surface-variant">
-              Tasks added in your projects will appear here prioritized by urgency.
+              Tasks added in your projects will appear here prioritized by
+              urgency.
             </p>
           </div>
         ) : (
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="border-b border-light-outline-variant bg-light-surface-container-low">
-                <th scope="col" className="px-4 py-3 text-xs font-medium text-light-on-surface-variant">Title</th>
-                <th scope="col" className="px-4 py-3 text-xs font-medium text-light-on-surface-variant">Project</th>
-                <th scope="col" className="px-4 py-3 text-xs font-medium text-light-on-surface-variant">Assignee</th>
-                <th scope="col" className="px-4 py-3 text-xs font-medium text-light-on-surface-variant">Priority</th>
-                <th scope="col" className="px-4 py-3 text-xs font-medium text-light-on-surface-variant">Status</th>
-                <th scope="col" className="px-4 py-3 text-xs font-medium text-light-on-surface-variant text-right">Due Date</th>
+                <th
+                  scope="col"
+                  className="px-4 py-3 text-xs font-medium text-light-on-surface-variant"
+                >
+                  Title
+                </th>
+                <th
+                  scope="col"
+                  className="px-4 py-3 text-xs font-medium text-light-on-surface-variant"
+                >
+                  Project
+                </th>
+                <th
+                  scope="col"
+                  className="px-4 py-3 text-xs font-medium text-light-on-surface-variant"
+                >
+                  Assignee
+                </th>
+                <th
+                  scope="col"
+                  className="px-4 py-3 text-xs font-medium text-light-on-surface-variant"
+                >
+                  Priority
+                </th>
+                <th
+                  scope="col"
+                  className="px-4 py-3 text-xs font-medium text-light-on-surface-variant"
+                >
+                  Status
+                </th>
+                <th
+                  scope="col"
+                  className="px-4 py-3 text-xs font-medium text-light-on-surface-variant text-right"
+                >
+                  Due Date
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-light-outline-variant">
               {filteredTasks.map((task) => (
-                <tr key={task.id} className="hover:bg-light-surface-container-low transition-colors">
+                <tr
+                  key={task.id}
+                  className="hover:bg-light-surface-container-low transition-colors"
+                >
                   <td className="px-4 py-3.5 text-sm font-medium text-light-on-surface">
                     {task.title}
                   </td>
@@ -110,7 +151,9 @@ export function PriorityTasksTable({ tasks, searchQuery = '' }) {
                       <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-light-secondary-container text-light-on-secondary-container text-xs font-semibold">
                         {getInitials(task.assigneeName)}
                       </span>
-                      <span className="text-xs text-light-on-surface">{task.assigneeName}</span>
+                      <span className="text-xs text-light-on-surface">
+                        {task.assigneeName}
+                      </span>
                     </span>
                   </td>
                   <td className="px-4 py-3.5 whitespace-nowrap">
@@ -124,7 +167,9 @@ export function PriorityTasksTable({ tasks, searchQuery = '' }) {
                   </td>
                   <td className="px-4 py-3.5 whitespace-nowrap">
                     <span className="inline-flex items-center gap-1.5 text-xs font-medium text-light-on-surface">
-                      <span className={`w-2 h-2 rounded-full ${STATUS_DOT[task.status] || 'bg-status-todo'}`} />
+                      <span
+                        className={`w-2 h-2 rounded-full ${STATUS_DOT[task.status] || 'bg-status-todo'}`}
+                      />
                       <span>{task.status}</span>
                     </span>
                   </td>

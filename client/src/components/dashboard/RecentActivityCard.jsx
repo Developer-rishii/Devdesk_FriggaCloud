@@ -12,12 +12,14 @@ function formatRelativeTime(timestamp) {
 }
 
 function getInitials(name = '') {
-  return name
-    .split(' ')
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0].toUpperCase())
-    .join('') || 'DD';
+  return (
+    name
+      .split(' ')
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part[0].toUpperCase())
+      .join('') || 'DD'
+  );
 }
 
 export function RecentActivityCard({ activities }) {
@@ -43,7 +45,10 @@ export function RecentActivityCard({ activities }) {
       ) : (
         <ul className="flex flex-col divide-y divide-light-outline-variant">
           {items.map((item) => (
-            <li key={`${item.kind}-${item.id}`} className="py-2.5 first:pt-0 last:pb-0 flex items-start gap-2.5">
+            <li
+              key={`${item.kind}-${item.id}`}
+              className="py-2.5 first:pt-0 last:pb-0 flex items-start gap-2.5"
+            >
               <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-light-secondary-container text-light-on-secondary-container text-xs font-semibold shrink-0 mt-0.5">
                 {getInitials(item.actorName)}
               </span>
@@ -51,7 +56,9 @@ export function RecentActivityCard({ activities }) {
                 <p className="text-xs text-light-on-surface">
                   <span className="font-semibold">{item.actorName}</span>{' '}
                   {item.kind === 'project' ? 'updated project' : 'updated'}{' '}
-                  <span className="font-medium text-light-primary">{item.title}</span>
+                  <span className="font-medium text-light-primary">
+                    {item.title}
+                  </span>
                 </p>
                 <p className="text-xs text-light-on-surface-variant tabular-nums">
                   {formatRelativeTime(item.timestamp)} · {item.status}
@@ -69,7 +76,9 @@ export function RecentActivityCard({ activities }) {
         >
           View all projects
         </Link>
-        <span className="text-sm text-light-primary" aria-hidden="true">→</span>
+        <span className="text-sm text-light-primary" aria-hidden="true">
+          →
+        </span>
       </footer>
     </article>
   );

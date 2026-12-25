@@ -59,7 +59,10 @@ export function DashboardPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <section className="flex flex-wrap items-center justify-between gap-2" aria-label="Greeting">
+      <section
+        className="flex flex-wrap items-center justify-between gap-2"
+        aria-label="Greeting"
+      >
         <div>
           <h2 className="text-lg font-semibold text-light-on-surface">
             {getGreeting()}, {firstName}
@@ -77,13 +80,19 @@ export function DashboardPage() {
 
       <StatCardsGrid stats={data?.stats} />
 
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch" aria-label="Sprint Analytics">
+      <section
+        className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch"
+        aria-label="Sprint Analytics"
+      >
         <ProjectProgressCard projects={data?.projectProgress || []} />
         <TaskDistributionCard distribution={data?.statusDistribution} />
         <WeeklyActivityCard activity={data?.weeklyActivity || []} />
       </section>
 
-      <section className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start" aria-label="Priority Issues and Activity">
+      <section
+        className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start"
+        aria-label="Priority Issues and Activity"
+      >
         <PriorityTasksTable
           tasks={data?.highPriorityTasks || []}
           searchQuery={outletContext.searchQuery || ''}
