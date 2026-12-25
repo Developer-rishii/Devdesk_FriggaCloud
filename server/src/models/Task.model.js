@@ -50,7 +50,7 @@ const taskSchema = new mongoose.Schema(
       default: null,
     },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 taskSchema.index({ project: 1, status: 1 });
