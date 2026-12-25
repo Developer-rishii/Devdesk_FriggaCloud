@@ -22,6 +22,7 @@
   --color-light-primary-container: #2563eb;
   --color-light-secondary-container: #dbe1ff;
   --color-light-on-secondary-container: #002a78;
+  --color-light-tertiary: #943700;
   --color-light-error: #ba1a1a;
   --color-light-error-container: #ffdad6;
   --color-light-on-error-container: #93000a;
@@ -36,4 +37,36 @@
 
   --font-body: 'Inter', sans-serif;
   --font-mono: 'Source Code Pro', monospace;
+}
+
+.bg-dot-grid {
+  background-image: radial-gradient(rgba(115, 118, 134, 0.22) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+.bg-hero-glow {
+  background: radial-gradient(
+    ellipse 68% 52% at 50% 14%,
+    rgba(37, 99, 235, 0.14),
+    rgba(219, 225, 255, 0.24) 48%,
+    transparent 78%
+  );
+}
+
+.tactile-pill {
+  box-shadow: 0 3px 0 0 #191b23;
+}
+
+.tactile-pill:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 0 0 #191b23;
+}
+
+.tactile-cobalt {
+  box-shadow: 0 6px 18px -3px rgba(0, 74, 198, 0.38);
+}
+
+.tactile-cobalt:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 24px -4px rgba(0, 74, 198, 0.48);
 }

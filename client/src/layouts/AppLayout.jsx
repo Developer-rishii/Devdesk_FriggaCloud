@@ -23,6 +23,7 @@ function getPageTitle(pathname) {
   if (pathname.startsWith('/projects/new')) return 'New Project';
   if (pathname.startsWith('/projects')) return 'Projects';
   if (pathname.startsWith('/tasks')) return 'Tasks';
+  if (pathname.startsWith('/kanban')) return 'Kanban Board';
   return 'Dashboard';
 }
 
@@ -31,6 +32,7 @@ export function AppLayout() {
   const navigate = useNavigate();
   const location = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
 
   const initials = getInitials(user?.name);
@@ -42,7 +44,9 @@ export function AppLayout() {
   }
 
   const navLinkClass = ({ isActive }) =>
-    `flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+    `flex items-center ${
+      sidebarCollapsed ? 'lg:justify-center lg:px-2' : 'gap-2.5 px-3'
+    } gap-2.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
       isActive
         ? 'bg-light-secondary-container text-light-on-secondary-container'
         : 'text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface'
@@ -60,16 +64,23 @@ export function AppLayout() {
 
       <aside
         aria-label="Primary Navigation"
-        className={`fixed inset-y-0 left-0 z-40 w-60 bg-light-surface-container-lowest border-r border-light-outline-variant flex flex-col justify-between transform transition-transform duration-200 lg:translate-x-0 lg:static lg:shrink-0 ${
+        className={`fixed inset-y-0 left-0 z-40 w-60 ${
+          sidebarCollapsed ? 'lg:w-[76px]' : 'lg:w-60'
+        } bg-light-surface-container-lowest border-r border-light-outline-variant flex flex-col justify-between transform transition-all duration-200 lg:translate-x-0 lg:static lg:shrink-0 ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
         <div className="flex flex-col gap-6 p-4">
-          <div className="flex items-center justify-between px-2 pt-1">
+          <div
+            className={`flex items-center ${
+              sidebarCollapsed ? 'lg:justify-center' : 'justify-between px-2'
+            } pt-1`}
+          >
             <Link
               to="/dashboard"
               className="flex items-center gap-2.5"
               onClick={() => setSidebarOpen(false)}
+              title="DevDesk"
             >
               <span className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-light-primary text-light-on-primary shrink-0">
                 <svg
@@ -115,7 +126,11 @@ export function AppLayout() {
                   />
                 </svg>
               </span>
-              <span className="text-lg font-bold tracking-tight text-light-on-surface">
+              <span
+                className={`text-lg font-bold tracking-tight text-light-on-surface ${
+                  sidebarCollapsed ? 'lg:hidden' : ''
+                }`}
+              >
                 DevDesk
               </span>
             </Link>
@@ -127,15 +142,33 @@ export function AppLayout() {
             >
               ✕
             </button>
+            {!sidebarCollapsed && (
+              <button
+                type="button"
+                aria-label="Collapse sidebar"
+                title="Collapse sidebar"
+                onClick={() => setSidebarCollapsed(true)}
+                className="hidden lg:inline-flex items-center justify-center w-7 h-7 rounded-md text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface cursor-pointer"
+              >
+                <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <polyline points="15 18 9 12 15 6" />
+                </svg>
+              </button>
+            )}
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <span className="px-3 text-xs font-semibold text-light-on-surface-variant uppercase tracking-wider">
+            <span
+              className={`px-3 text-xs font-semibold text-light-on-surface-variant uppercase tracking-wider ${
+                sidebarCollapsed ? 'lg:hidden' : ''
+              }`}
+            >
               Menu
             </span>
             <nav aria-label="Workspace" className="flex flex-col gap-1">
               <NavLink
                 to="/dashboard"
+                title="Dashboard"
                 className={navLinkClass}
                 onClick={() => setSidebarOpen(false)}
               >
@@ -151,11 +184,12 @@ export function AppLayout() {
                   <rect x="3" y="14" width="7" height="7" rx="1" />
                   <rect x="14" y="14" width="7" height="7" rx="1" />
                 </svg>
-                <span>Dashboard</span>
+                <span className={sidebarCollapsed ? 'lg:hidden' : ''}>Dashboard</span>
               </NavLink>
 
               <NavLink
                 to="/projects"
+                title="Projects"
                 className={navLinkClass}
                 onClick={() => setSidebarOpen(false)}
               >
@@ -168,11 +202,12 @@ export function AppLayout() {
                 >
                   <path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z" />
                 </svg>
-                <span>Projects</span>
+                <span className={sidebarCollapsed ? 'lg:hidden' : ''}>Projects</span>
               </NavLink>
 
               <NavLink
                 to="/tasks"
+                title="Tasks"
                 className={navLinkClass}
                 onClick={() => setSidebarOpen(false)}
               >
@@ -186,18 +221,43 @@ export function AppLayout() {
                   <path d="M9 11l3 3L22 4" />
                   <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
                 </svg>
-                <span>Tasks</span>
+                <span className={sidebarCollapsed ? 'lg:hidden' : ''}>Tasks</span>
+              </NavLink>
+
+              <NavLink
+                to="/kanban"
+                title="Kanban Board"
+                className={navLinkClass}
+                onClick={() => setSidebarOpen(false)}
+              >
+                <svg
+                  className="w-4 h-4 shrink-0"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                >
+                  <rect x="3" y="4" width="5" height="16" rx="1" />
+                  <rect x="10" y="4" width="5" height="10" rx="1" />
+                  <rect x="17" y="4" width="4" height="13" rx="1" />
+                </svg>
+                <span className={sidebarCollapsed ? 'lg:hidden' : ''}>Kanban Board</span>
               </NavLink>
             </nav>
           </div>
         </div>
 
         <div className="p-4 border-t border-light-outline-variant flex flex-col gap-2">
-          <div className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg bg-light-surface-container-low border border-light-outline-variant">
+          <div
+            title={`${user?.name || ''} (${user?.role || 'developer'})`}
+            className={`flex items-center ${
+              sidebarCollapsed ? 'lg:justify-center lg:px-1' : 'gap-2.5 px-2.5'
+            } py-2 rounded-lg bg-light-surface-container-low border border-light-outline-variant`}
+          >
             <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-light-secondary-container text-light-on-secondary-container text-xs font-semibold shrink-0">
               {initials}
             </span>
-            <div className="min-w-0 flex-1">
+            <div className={`min-w-0 flex-1 ${sidebarCollapsed ? 'lg:hidden' : ''}`}>
               <p className="text-xs font-semibold text-light-on-surface truncate">
                 {user?.name}
               </p>
@@ -209,8 +269,11 @@ export function AppLayout() {
 
           <button
             type="button"
+            title="Logout"
             onClick={handleLogout}
-            className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium text-light-on-surface-variant hover:bg-light-error-container hover:text-light-on-error-container transition-colors cursor-pointer"
+            className={`flex items-center ${
+              sidebarCollapsed ? 'lg:justify-center lg:px-2' : 'gap-2.5 px-3'
+            } py-2 rounded-lg text-sm font-medium text-light-on-surface-variant hover:bg-light-error-container hover:text-light-on-error-container transition-colors cursor-pointer`}
           >
             <svg
               className="w-4 h-4 shrink-0"
@@ -223,7 +286,7 @@ export function AppLayout() {
               <polyline points="16 17 21 12 16 7" />
               <line x1="21" y1="12" x2="9" y2="12" />
             </svg>
-            <span>Logout</span>
+            <span className={sidebarCollapsed ? 'lg:hidden' : ''}>Logout</span>
           </button>
         </div>
       </aside>
@@ -239,13 +302,29 @@ export function AppLayout() {
             >
               ☰
             </button>
+            <button
+              type="button"
+              aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+              title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+              onClick={() => setSidebarCollapsed((prev) => !prev)}
+              className="hidden lg:inline-flex items-center justify-center w-9 h-9 rounded-lg border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant hover:bg-light-surface-container-low shrink-0 cursor-pointer"
+            >
+              <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                {sidebarCollapsed ? (
+                  <polyline points="9 18 15 12 9 6" />
+                ) : (
+                  <polyline points="15 18 9 12 15 6" />
+                )}
+              </svg>
+            </button>
             <h1 className="text-xl font-semibold text-light-on-surface truncate">
               {pageTitle}
             </h1>
           </div>
 
           <div className="flex items-center gap-3">
-            {location.pathname === '/dashboard' && (
+            {(location.pathname === '/dashboard' ||
+              location.pathname === '/kanban') && (
               <div className="relative hidden sm:flex items-center w-56 md:w-72">
                 <input
                   type="search"
