@@ -78,3 +78,23 @@
     radial-gradient(ellipse 55% 95% at 88% 25%, rgba(37, 99, 235, 0.38), transparent 65%),
     linear-gradient(120deg, #dbe1ff 0%, #ffdbcd 52%, #b4c5ff 100%);
 }
+
+.oops-wordmark {
+  font-family: 'Inter', sans-serif;
+  font-size: clamp(5.5rem, 16vw, 11.5rem);
+  font-weight: 900;
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+  background-image:
+    radial-gradient(circle at 22% 30%, #60a5fa 0%, transparent 45%),
+    radial-gradient(circle at 75% 25%, #c084fc 0%, transparent 45%),
+    radial-gradient(circle at 50% 75%, #2563eb 0%, transparent 55%),
+    linear-gradient(135deg, #0b1026 0%, #1d4ed8 40%, #4338ca 70%, #0f172a 100%);
+  background-size: cover;
+  background-position: center;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  user-select: none;
+}
