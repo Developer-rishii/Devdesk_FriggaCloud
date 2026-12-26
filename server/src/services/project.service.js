@@ -1,4 +1,5 @@
 import { Project } from '../models/Project.model.js';
+import { Task } from '../models/Task.model.js';
 import { User } from '../models/User.model.js';
 import { AppError } from '../utils/AppError.js';
 
@@ -92,6 +93,15 @@ export async function updateProject(projectId, userId, changes) {
 export async function deleteProject(projectId, userId) {
   const project = await findVisibleProject(projectId, userId);
   requireOwner(project, userId);
+
+  const hasTasks = await Task.exists({ project: project._id });
+  if (hasTasks) {
+    throw new AppError(
+      'Project cannot be deleted while it contains tasks.',
+      409,
+    );
+  }
+
   await project.deleteOne();
 }
 

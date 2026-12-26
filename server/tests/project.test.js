@@ -8,6 +8,7 @@ process.env.JWT_SECRET = 'test-project-jwt-secret';
 
 const { default: app } = await import('../src/app.js');
 const { Project } = await import('../src/models/Project.model.js');
+const { Task } = await import('../src/models/Task.model.js');
 const { User } = await import('../src/models/User.model.js');
 
 const owner = {
@@ -45,6 +46,7 @@ const projects = new Map();
 const originalProjectCreate = Project.create;
 const originalProjectFind = Project.find;
 const originalProjectFindById = Project.findById;
+const originalTaskExists = Task.exists;
 const originalUserFindById = User.findById;
 const originalUserFindOne = User.findOne;
 let nextProjectId = 1;
@@ -112,6 +114,7 @@ before(() => {
       return Promise.resolve(projects.get(id) || null).then(resolve, reject);
     },
   });
+  Task.exists = async () => null;
 });
 
 beforeEach(() => {
@@ -123,6 +126,7 @@ after(() => {
   Project.create = originalProjectCreate;
   Project.find = originalProjectFind;
   Project.findById = originalProjectFindById;
+  Task.exists = originalTaskExists;
   User.findById = originalUserFindById;
   User.findOne = originalUserFindOne;
 });

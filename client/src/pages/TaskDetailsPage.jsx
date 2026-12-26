@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Alert } from '../components/common/Alert.jsx';
 import { Button } from '../components/common/Button.jsx';
 import { LoadingScreen } from '../components/common/LoadingScreen.jsx';
+import { TaskComments } from '../components/tasks/TaskComments.jsx';
 import { useAuth } from '../hooks/useAuth.js';
 import { getApiErrorMessage } from '../services/api.js';
 import {
@@ -171,6 +172,8 @@ export function TaskDetailsPage() {
           </div>
         </aside>
       </section>
+
+      <TaskComments taskId={task.id} userId={user?.id} />
     </div>
   );
 }

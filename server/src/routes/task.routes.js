@@ -1,7 +1,9 @@
 import { Router } from 'express';
 import {
   create,
+  createComment,
   details,
+  listComments,
   list,
   remove,
   update,
@@ -14,6 +16,8 @@ const router = Router();
 router.use(requireAuth);
 router.post('/', create);
 router.get('/', list);
+router.post('/:id/comments', createComment);
+router.get('/:id/comments', listComments);
 router.get('/:id', details);
 router.put('/:id', update);
 router.patch('/:id/status', updateStatus);
