@@ -1,3 +1,4 @@
+import React from 'react';
 import { useEffect, useState } from 'react';
 import { Alert } from '../components/common/Alert.jsx';
 import { LoadingScreen } from '../components/common/LoadingScreen.jsx';

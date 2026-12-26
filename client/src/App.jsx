@@ -1,4 +1,5 @@
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import React from 'react';
+import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { ProtectedRoute } from './components/common/ProtectedRoute.jsx';
 import { PublicRoute } from './components/common/PublicRoute.jsx';
 import { AuthProvider } from './context/AuthContext.jsx';
@@ -8,6 +9,7 @@ import { DashboardPage } from './pages/DashboardPage.jsx';
 import { HomePage } from './pages/HomePage.jsx';
 import { KanbanPage } from './pages/KanbanPage.jsx';
 import { LoginPage } from './pages/LoginPage.jsx';
+import { NotFoundPage } from './pages/NotFoundPage.jsx';
 import { ProfilePage } from './pages/ProfilePage.jsx';
 import { ProjectDetailsPage } from './pages/ProjectDetailsPage.jsx';
 import { ProjectFormPage } from './pages/ProjectFormPage.jsx';
@@ -52,7 +54,7 @@ export default function App() {
             </Route>
           </Route>
 
-          <Route path="*" element={<Navigate to="/dashboard" replace />} />
+          <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </AuthProvider>
       </ToastProvider>

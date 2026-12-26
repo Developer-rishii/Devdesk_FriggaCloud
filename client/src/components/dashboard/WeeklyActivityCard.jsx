@@ -1,3 +1,4 @@
+import React from 'react';
 export function WeeklyActivityCard({ activity }) {
   const days = activity || [];
   const maxTotal = Math.max(

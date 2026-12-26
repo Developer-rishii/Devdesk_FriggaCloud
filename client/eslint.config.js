@@ -6,7 +6,7 @@ import reactRefresh from 'eslint-plugin-react-refresh';
 
 export default [
   {
-    ignores: ['dist/**'],
+    ignores: ['dist/**', '.vite/**'],
   },
   {
     files: ['**/*.{js,jsx}'],
@@ -27,6 +27,7 @@ export default [
     },
     rules: {
       ...js.configs.recommended.rules,
+      'react/jsx-uses-react': 'error',
       'react/jsx-uses-vars': 'error',
       'react-hooks/rules-of-hooks': 'error',
       'react-hooks/exhaustive-deps': 'warn',
