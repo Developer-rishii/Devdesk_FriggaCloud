@@ -5,8 +5,18 @@ export async function registerUser(payload) {
   return data;
 }
 
+export async function verifyRegistrationCode(payload) {
+  const { data } = await api.post('/auth/register/verify', payload);
+  return data;
+}
+
 export async function loginUser(payload) {
   const { data } = await api.post('/auth/login', payload);
+  return data;
+}
+
+export async function verifyLoginCode(payload) {
+  const { data } = await api.post('/auth/login/verify', payload);
   return data;
 }
 

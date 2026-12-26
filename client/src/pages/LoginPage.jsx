@@ -11,12 +11,14 @@ import { getApiErrorMessage } from '../services/api.js';
 import { loginFormSchema } from '../utils/authValidation.js';
 
 export function LoginPage() {
-  const { login } = useAuth();
+  const { login, verifyLogin } = useAuth();
   const toast = useToast();
   const navigate = useNavigate();
   const location = useLocation();
   const [serverError, setServerError] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [challengeId, setChallengeId] = useState('');
+  const [code, setCode] = useState('');
 
   const from = location.state?.from?.pathname || '/dashboard';
 
@@ -35,12 +37,27 @@ export function LoginPage() {
   async function onSubmit(values) {
     setServerError('');
     try {
-      await login(values);
-      toast.success('Welcome back!');
-      navigate(from, { replace: true });
+      if (challengeId) {
+        if (!/^\d{6}$/.test(code)) {
+          setServerError('Enter the 6-digit verification code.');
+          return;
+        }
+        await verifyLogin({ challengeId, code });
+        toast.success('Welcome back!');
+        navigate(from, { replace: true });
+      } else {
+        const challenge = await login(values);
+        setChallengeId(challenge.challengeId);
+        toast.info('Verification code sent to your email.');
+      }
     } catch (error) {
       setServerError(
-        getApiErrorMessage(error, 'Unable to sign in. Please check your credentials.')
+        getApiErrorMessage(
+          error,
+          challengeId
+            ? 'Unable to verify the code. Please try again.'
+            : 'Unable to sign in. Please check your credentials.'
+        )
       );
     }
   }
@@ -101,87 +118,131 @@ export function LoginPage() {
               Welcome Back!
             </h1>
             <p className="text-sm text-light-on-surface-variant">
-              Sign in to continue to your DevDesk workspace.
+              {challengeId
+                ? 'Enter the 6-digit verification code sent to your email.'
+                : 'Sign in to continue to your DevDesk workspace.'}
             </p>
           </div>
 
           <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4" noValidate>
             <Alert message={serverError} />
 
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor="email" className="text-xs font-medium text-light-on-surface">
-                Email address
-              </label>
-              <input
-                id="email"
-                type="email"
-                autoComplete="email"
-                placeholder="you@devdesk.dev"
-                className={`w-full px-3.5 py-2.5 rounded-xl border bg-light-surface-container-low text-light-on-surface placeholder:text-light-on-surface-variant text-sm focus:bg-light-surface-container-lowest focus:outline-none focus:ring-1 transition ${
-                  errors.email
-                    ? 'border-light-error focus:border-light-error focus:ring-light-error'
-                    : 'border-light-outline-variant focus:border-light-primary focus:ring-light-primary'
-                }`}
-                {...register('email')}
-              />
-              {errors.email && (
-                <p className="text-xs text-light-error">{errors.email.message}</p>
-              )}
-            </div>
-
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor="password" className="text-xs font-medium text-light-on-surface">
-                Password
-              </label>
-              <div className="relative flex items-center">
-                <input
-                  id="password"
-                  type={showPassword ? 'text' : 'password'}
-                  autoComplete="current-password"
-                  placeholder="Enter your password"
-                  className={`w-full pl-3.5 pr-10 py-2.5 rounded-xl border bg-light-surface-container-low text-light-on-surface placeholder:text-light-on-surface-variant text-sm focus:bg-light-surface-container-lowest focus:outline-none focus:ring-1 transition ${
-                    errors.password
-                      ? 'border-light-error focus:border-light-error focus:ring-light-error'
-                      : 'border-light-outline-variant focus:border-light-primary focus:ring-light-primary'
-                  }`}
-                  {...register('password')}
-                />
+            {challengeId ? (
+              <>
+                <div className="flex flex-col gap-1.5">
+                  <label htmlFor="code" className="text-xs font-medium text-light-on-surface">
+                    Email verification code
+                  </label>
+                  <input
+                    id="code"
+                    type="text"
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    placeholder="123456"
+                    value={code}
+                    maxLength={6}
+                    onChange={(event) =>
+                      setCode(event.target.value.replace(/\D/g, '').slice(0, 6))
+                    }
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-light-outline-variant bg-light-surface-container-low text-light-on-surface placeholder:text-light-on-surface-variant text-sm focus:bg-light-surface-container-lowest focus:border-light-primary focus:outline-none focus:ring-1 focus:ring-light-primary"
+                  />
+                </div>
                 <button
                   type="button"
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  onClick={() => setShowPassword((prev) => !prev)}
-                  className="absolute right-3 inline-flex items-center justify-center text-xs font-medium text-light-on-surface-variant hover:text-light-on-surface cursor-pointer"
+                  onClick={() => {
+                    setChallengeId('');
+                    setCode('');
+                    setServerError('');
+                  }}
+                  className="self-start text-xs font-medium text-light-primary hover:underline cursor-pointer"
                 >
-                  {showPassword ? 'Hide' : 'Show'}
+                  Use a different account
                 </button>
-              </div>
-              {errors.password && (
-                <p className="text-xs text-light-error">{errors.password.message}</p>
-              )}
-            </div>
+              </>
+            ) : (
+              <>
+                <div className="flex flex-col gap-1.5">
+                  <label htmlFor="email" className="text-xs font-medium text-light-on-surface">
+                    Email address
+                  </label>
+                  <input
+                    id="email"
+                    type="email"
+                    autoComplete="email"
+                    placeholder="you@devdesk.dev"
+                    className={`w-full px-3.5 py-2.5 rounded-xl border bg-light-surface-container-low text-light-on-surface placeholder:text-light-on-surface-variant text-sm focus:bg-light-surface-container-lowest focus:outline-none focus:ring-1 transition ${
+                      errors.email
+                        ? 'border-light-error focus:border-light-error focus:ring-light-error'
+                        : 'border-light-outline-variant focus:border-light-primary focus:ring-light-primary'
+                    }`}
+                    {...register('email')}
+                  />
+                  {errors.email && (
+                    <p className="text-xs text-light-error">{errors.email.message}</p>
+                  )}
+                </div>
 
-            <div className="flex items-center justify-between gap-2">
-              <label className="inline-flex items-center gap-2 cursor-pointer">
-                <input
-                  type="checkbox"
-                  defaultChecked
-                  className="w-4 h-4 rounded border-light-outline-variant text-light-primary focus:ring-light-primary"
-                />
-                <span className="text-xs text-light-on-surface-variant">Remember me</span>
-              </label>
-              <button
-                type="button"
-                onClick={() =>
-                  toast.info('Contact your workspace admin to reset your password.')
-                }
-                className="text-xs font-medium text-light-primary hover:underline cursor-pointer"
-              >
-                Forgot password?
-              </button>
-            </div>
+                <div className="flex flex-col gap-1.5">
+                  <label htmlFor="password" className="text-xs font-medium text-light-on-surface">
+                    Password
+                  </label>
+                  <div className="relative flex items-center">
+                    <input
+                      id="password"
+                      type={showPassword ? 'text' : 'password'}
+                      autoComplete="current-password"
+                      placeholder="Enter your password"
+                      className={`w-full pl-3.5 pr-10 py-2.5 rounded-xl border bg-light-surface-container-low text-light-on-surface placeholder:text-light-on-surface-variant text-sm focus:bg-light-surface-container-lowest focus:outline-none focus:ring-1 transition ${
+                        errors.password
+                          ? 'border-light-error focus:border-light-error focus:ring-light-error'
+                          : 'border-light-outline-variant focus:border-light-primary focus:ring-light-primary'
+                      }`}
+                      {...register('password')}
+                    />
+                    <button
+                      type="button"
+                      aria-label={showPassword ? 'Hide password' : 'Show password'}
+                      onClick={() => setShowPassword((prev) => !prev)}
+                      className="absolute right-3 inline-flex items-center justify-center text-xs font-medium text-light-on-surface-variant hover:text-light-on-surface cursor-pointer"
+                    >
+                      {showPassword ? 'Hide' : 'Show'}
+                    </button>
+                  </div>
+                  {errors.password && (
+                    <p className="text-xs text-light-error">{errors.password.message}</p>
+                  )}
+                </div>
+
+                <div className="flex items-center justify-between gap-2">
+                  <label className="inline-flex items-center gap-2 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      defaultChecked
+                      className="w-4 h-4 rounded border-light-outline-variant text-light-primary focus:ring-light-primary"
+                    />
+                    <span className="text-xs text-light-on-surface-variant">Remember me</span>
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      toast.info('Contact your workspace admin to reset your password.')
+                    }
+                    className="text-xs font-medium text-light-primary hover:underline cursor-pointer"
+                  >
+                    Forgot password?
+                  </button>
+                </div>
+              </>
+            )}
 
             <Button type="submit" loading={isSubmitting} className="w-full rounded-xl">
-              {isSubmitting ? 'Signing in...' : 'Sign In'}
+              {isSubmitting
+                ? challengeId
+                  ? 'Verifying...'
+                  : 'Sending code...'
+                : challengeId
+                  ? 'Verify code'
+                  : 'Sign In'}
             </Button>
           </form>
 

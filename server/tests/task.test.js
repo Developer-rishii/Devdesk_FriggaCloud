@@ -16,16 +16,19 @@ const owner = {
   _id: '507f1f77bcf86cd799439021',
   name: 'Task Owner',
   email: 'owner@example.com',
+  emailVerified: true,
 };
 const member = {
   _id: '507f1f77bcf86cd799439022',
   name: 'Task Member',
   email: 'member@example.com',
+  emailVerified: true,
 };
 const outsider = {
   _id: '507f1f77bcf86cd799439023',
   name: 'Outsider',
   email: 'outsider@example.com',
+  emailVerified: true,
 };
 
 const users = new Map(

@@ -35,6 +35,20 @@ The API listens on `PORT` (default `5000`). `GET /api/health` returns the
 service health status. The server connects to MongoDB before accepting
 connections.
 
+### Email verification and SMTP
+
+Password sign-in and account registration require a one-time code sent to the
+address being verified. Configure `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`,
+`SMTP_USER`, `SMTP_PASS`, and optionally `SMTP_FROM` in `server/.env` (or your
+deployment secret manager). For Gmail, use `smtp.gmail.com`, port `465`, secure
+TLS, your sender address, and a newly generated Google app password. Never
+commit real SMTP credentials. Codes expire after 10 minutes; email requests
+have a 60-second resend cooldown and are limited per address.
+
+Authenticated browser writes use the session cookie and must originate from
+the configured `CLIENT_URL`; API clients using Bearer tokens are not subject
+to the cookie Origin check.
+
 ## Verification
 
 ```sh

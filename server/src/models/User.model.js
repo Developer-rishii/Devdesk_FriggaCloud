@@ -26,6 +26,10 @@ const userSchema = new mongoose.Schema(
       minlength: [6, 'Password must be at least 6 characters'],
       select: false,
     },
+    emailVerified: {
+      type: Boolean,
+      default: false,
+    },
     role: {
       type: String,
       enum: ['member', 'developer', 'manager'],
@@ -46,12 +50,21 @@ const userSchema = new mongoose.Schema(
 );
 
 userSchema.pre('save', async function hashPassword(next) {
-  if (!this.isModified('password')) {
+  if (!this.isModified('password') || this.$locals.passwordAlreadyHashed) {
     return next();
   }
   this.password = await bcrypt.hash(this.password, SALT_ROUNDS);
   return next();
 });
+
+userSchema.statics.createWithPasswordHash = async function createWithPasswordHash(
+  values,
+) {
+  const user = new this(values);
+  user.$locals.passwordAlreadyHashed = true;
+  await user.save();
+  return user;
+};
 
 userSchema.methods.comparePassword = function comparePassword(
   candidatePassword,
@@ -65,6 +78,7 @@ userSchema.methods.toSafeObject = function toSafeObject() {
     name: this.name,
     email: this.email,
     role: this.role,
+    emailVerified: this.emailVerified,
     avatarUrl: this.avatarUrl || '',
     coverUrl: this.coverUrl || '',
     createdAt: this.createdAt,

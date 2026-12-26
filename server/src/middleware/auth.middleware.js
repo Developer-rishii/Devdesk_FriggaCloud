@@ -33,6 +33,9 @@ export async function requireAuth(req, _res, next) {
     if (!user) {
       throw new AppError('User account no longer exists.', 401);
     }
+    if (user.emailVerified !== true) {
+      throw new AppError('Verify your email address before continuing.', 403);
+    }
 
     req.user = user;
     next();

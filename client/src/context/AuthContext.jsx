@@ -6,6 +6,8 @@ import {
   logoutUser,
   registerUser,
   updateUserProfile,
+  verifyRegistrationCode,
+  verifyLoginCode,
 } from '../services/authService.js';
 import { AuthContext } from './authContext.js';
 
@@ -29,13 +31,21 @@ export function AuthProvider({ children }) {
   }, [checkAuth]);
 
   const register = useCallback(async (credentials) => {
-    const data = await registerUser(credentials);
+    return registerUser(credentials);
+  }, []);
+
+  const verifyRegistration = useCallback(async (challenge) => {
+    const data = await verifyRegistrationCode(challenge);
     setUser(data.user);
     return data;
   }, []);
 
   const login = useCallback(async (credentials) => {
-    const data = await loginUser(credentials);
+    return loginUser(credentials);
+  }, []);
+
+  const verifyLogin = useCallback(async (challenge) => {
+    const data = await verifyLoginCode(challenge);
     setUser(data.user);
     return data;
   }, []);
@@ -61,7 +71,9 @@ export function AuthProvider({ children }) {
         loading,
         isAuthenticated: Boolean(user),
         register,
+        verifyRegistration,
         login,
+        verifyLogin,
         logout,
         updateProfile,
         checkAuth,
