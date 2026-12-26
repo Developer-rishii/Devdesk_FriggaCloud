@@ -2,6 +2,7 @@ import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import express from 'express';
 import helmet from 'helmet';
+import passport, { configurePassport } from './config/passport.js';
 import { requireCookieCsrfProtection } from './middleware/csrf.middleware.js';
 import {
   errorHandler,
@@ -25,6 +26,8 @@ app.use(
 );
 app.use(express.json({ limit: '5mb' }));
 app.use(cookieParser());
+configurePassport();
+app.use(passport.initialize());
 app.use(requireCookieCsrfProtection);
 
 app.use('/api/health', healthRoutes);

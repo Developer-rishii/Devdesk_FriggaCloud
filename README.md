@@ -49,6 +49,39 @@ Authenticated browser writes use the session cookie and must originate from
 the configured `CLIENT_URL`; API clients using Bearer tokens are not subject
 to the cookie Origin check.
 
+### Unified Authentication & Google OAuth 2.0
+
+DevDesk uses a single unified JWT session system (`devdesk_token` HTTP-only cookie
+or `Authorization: Bearer <token>`) across email/password OTP login, password reset,
+and Google OAuth 2.0:
+
+- Configure `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, and `GOOGLE_CALLBACK_URL`
+  in `server/.env` (see `server/.env.example`).
+- Google OAuth uses stateless HMAC-signed `state` cookies for CSRF protection and
+  requires a Google-verified email.
+- Existing local email accounts are never auto-linked on Google sign-in; users
+  must confirm linking with their existing password (`POST /api/auth/google/link`).
+- Forgot password (`POST /api/auth/forgot-password`) sends a 15-minute reset link
+  for password-enabled accounts and guides Google-only accounts to sign in with Google
+  while returning the same generic response.
+
+#### Authentication Endpoints
+
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| `POST` | `/api/auth/register` | Start registration & send 6-digit email OTP |
+| `POST` | `/api/auth/register/verify` | Verify registration OTP & issue JWT cookie |
+| `POST` | `/api/auth/login` | Verify credentials & send 6-digit login OTP |
+| `POST` | `/api/auth/login/verify` | Verify login OTP & issue JWT cookie |
+| `POST` | `/api/auth/forgot-password` | Request password reset (or Google sign-in notice) |
+| `POST` | `/api/auth/reset-password` | Reset password with valid expiring token |
+| `GET` | `/api/auth/google` | Initiate Google OAuth 2.0 flow |
+| `GET` | `/api/auth/google/callback` | Handle Google callback & issue JWT cookie |
+| `POST` | `/api/auth/google/link` | Explicitly link Google account with password |
+| `POST` | `/api/auth/logout` | Clear `devdesk_token` cookie |
+| `GET` | `/api/auth/me` | Get authenticated user profile |
+| `PATCH` | `/api/auth/profile` | Update name, avatar, or cover banner |
+
 ## Verification
 
 ```sh

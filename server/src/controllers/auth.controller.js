@@ -1,30 +1,26 @@
-import { AUTH_COOKIE_NAME } from '../middleware/auth.middleware.js';
 import {
   loginUser,
   registerUser,
   updateUserProfile,
-  verifyRegistrationOtp,
   verifyLoginOtp,
+  verifyRegistrationOtp,
 } from '../services/auth.service.js';
 import {
+  requestPasswordReset,
+  resetUserPassword,
+} from '../services/passwordReset.service.js';
+import {
+  AUTH_COOKIE_NAME,
+  getAuthCookieOptions,
+} from '../utils/authCookies.js';
+import {
+  forgotPasswordSchema,
   loginSchema,
   registerSchema,
+  resetPasswordSchema,
   updateProfileSchema,
   verifyLoginOtpSchema,
 } from '../validators/auth.validator.js';
-
-const COOKIE_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
-
-function getCookieOptions() {
-  const isProduction = process.env.NODE_ENV === 'production';
-  return {
-    httpOnly: true,
-    sameSite: isProduction ? 'none' : 'lax',
-    secure: isProduction,
-    maxAge: COOKIE_MAX_AGE_MS,
-    path: '/',
-  };
-}
 
 /**
  * POST /api/auth/register
@@ -46,7 +42,6 @@ export async function login(req, res, next) {
   try {
     const validated = loginSchema.parse(req.body);
     const challenge = await loginUser(validated);
-
     res.status(200).json(challenge);
   } catch (error) {
     next(error);
@@ -61,7 +56,7 @@ export async function verifyLogin(req, res, next) {
     const validated = verifyLoginOtpSchema.parse(req.body);
     const { user, token } = await verifyLoginOtp(validated);
 
-    res.cookie(AUTH_COOKIE_NAME, token, getCookieOptions());
+    res.cookie(AUTH_COOKIE_NAME, token, getAuthCookieOptions());
     res.status(200).json({
       message: 'Login successful.',
       user,
@@ -78,11 +73,37 @@ export async function verifyRegistration(req, res, next) {
   try {
     const validated = verifyLoginOtpSchema.parse(req.body);
     const { user, token } = await verifyRegistrationOtp(validated);
-    res.cookie(AUTH_COOKIE_NAME, token, getCookieOptions());
+    res.cookie(AUTH_COOKIE_NAME, token, getAuthCookieOptions());
     res.status(200).json({
       message: 'Registration successful.',
       user,
     });
+  } catch (error) {
+    next(error);
+  }
+}
+
+/**
+ * POST /api/auth/forgot-password
+ */
+export async function forgotPassword(req, res, next) {
+  try {
+    const { email } = forgotPasswordSchema.parse(req.body);
+    const result = await requestPasswordReset(email);
+    res.status(200).json(result);
+  } catch (error) {
+    next(error);
+  }
+}
+
+/**
+ * POST /api/auth/reset-password
+ */
+export async function resetPassword(req, res, next) {
+  try {
+    const validated = resetPasswordSchema.parse(req.body);
+    const result = await resetUserPassword(validated);
+    res.status(200).json(result);
   } catch (error) {
     next(error);
   }

@@ -20,6 +20,26 @@ export async function verifyLoginCode(payload) {
   return data;
 }
 
+export async function forgotPasswordRequest(email) {
+  const { data } = await api.post('/auth/forgot-password', { email });
+  return data;
+}
+
+export async function resetPasswordRequest(payload) {
+  const { data } = await api.post('/auth/reset-password', payload);
+  return data;
+}
+
+export async function linkGoogleAccountRequest(password) {
+  const { data } = await api.post('/auth/google/link', { password });
+  return data;
+}
+
+export function getGoogleAuthUrl() {
+  const baseUrl = import.meta.env.VITE_API_URL || '/api';
+  return `${baseUrl}/auth/google`;
+}
+
 export async function logoutUser() {
   const { data } = await api.post('/auth/logout');
   return data;
