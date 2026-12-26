@@ -1,5 +1,6 @@
 import { Project } from '../models/Project.model.js';
 import { Task } from '../models/Task.model.js';
+import { TaskComment } from '../models/TaskComment.model.js';
 import { User } from '../models/User.model.js';
 import { AppError } from '../utils/AppError.js';
 
@@ -42,6 +43,10 @@ function serializeTask(task) {
   };
 }
 
+function escapeRegex(value) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
 async function getVisibleProject(projectId, userId) {
   const project = await Project.findById(projectId)
     .populate('owner', 'name email')
@@ -62,7 +67,14 @@ async function getVisibleProject(projectId, userId) {
 
 async function getVisibleTask(taskId, userId) {
   const task = await Task.findById(taskId)
-    .populate('project', 'name owner members')
+    .populate({
+      path: 'project',
+      select: 'name owner members',
+      populate: {
+        path: 'owner',
+        select: 'name email',
+      },
+    })
     .populate('assignedTo', 'name email')
     .populate('createdBy', 'name email');
 
@@ -149,7 +161,9 @@ export async function listTasks(userId, filters) {
   if (filters.status) query.status = filters.status;
   if (filters.priority) query.priority = filters.priority;
   if (filters.assignedTo) query.assignedTo = filters.assignedTo;
-  if (filters.search) query.title = { $regex: filters.search, $options: 'i' };
+  if (filters.search) {
+    query.title = { $regex: escapeRegex(filters.search), $options: 'i' };
+  }
 
   let taskQuery = Task.find(query)
     .populate('project', 'name')
@@ -167,9 +181,6 @@ export async function listTasks(userId, filters) {
 
 export async function getTask(taskId, userId) {
   const task = await getVisibleTask(taskId, userId);
-  if (task.project && !task.project.owner) {
-    await task.populate('project', 'name owner members');
-  }
   return serializeTask(task);
 }
 
@@ -218,5 +229,6 @@ export async function updateTaskStatus(taskId, userId, status) {
 export async function deleteTask(taskId, userId) {
   const task = await getVisibleTask(taskId, userId);
   requireEditPermission(task, userId);
+  await TaskComment.deleteMany({ task: task._id });
   await task.deleteOne();
 }

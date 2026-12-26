@@ -28,3 +28,17 @@ export async function updateTaskStatus(taskId, status) {
 export async function deleteTask(taskId) {
   await api.delete(`/tasks/${taskId}`);
 }
+
+export async function fetchTaskComments(taskId) {
+  const { data } = await api.get(`/tasks/${taskId}/comments`);
+  return data.comments;
+}
+
+export async function createTaskComment(taskId, body) {
+  const { data } = await api.post(`/tasks/${taskId}/comments`, { body });
+  return data.comment;
+}
+
+export async function deleteTaskComment(commentId) {
+  await api.delete(`/comments/${commentId}`);
+}

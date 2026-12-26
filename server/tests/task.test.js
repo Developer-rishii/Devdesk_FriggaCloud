@@ -9,6 +9,7 @@ process.env.JWT_SECRET = 'test-task-jwt-secret';
 const { default: app } = await import('../src/app.js');
 const { Project } = await import('../src/models/Project.model.js');
 const { Task } = await import('../src/models/Task.model.js');
+const { TaskComment } = await import('../src/models/TaskComment.model.js');
 const { User } = await import('../src/models/User.model.js');
 
 const owner = {
@@ -51,6 +52,7 @@ const originalProjectFind = Project.find;
 const originalTaskCreate = Task.create;
 const originalTaskFind = Task.find;
 const originalTaskFindById = Task.findById;
+const originalCommentDeleteMany = TaskComment.deleteMany;
 
 let tasks = new Map();
 let nextTaskId = 1;
@@ -173,6 +175,7 @@ before(() => {
     return makeTaskQuery(items);
   };
   Task.findById = (id) => makeProjectQuery(tasks.get(id));
+  TaskComment.deleteMany = async () => ({ deletedCount: 0 });
 });
 
 beforeEach(() => {
@@ -187,6 +190,7 @@ after(() => {
   Task.create = originalTaskCreate;
   Task.find = originalTaskFind;
   Task.findById = originalTaskFindById;
+  TaskComment.deleteMany = originalCommentDeleteMany;
 });
 
 function idString(value) {
