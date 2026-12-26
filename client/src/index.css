@@ -98,3 +98,7 @@
   color: transparent;
   user-select: none;
 }
+
+.signup-gradient-panel {
+  background: radial-gradient(circle at 80% 25%, #1d4ed8 0%, #004ac6 50%, #002a78 100%);
+}
