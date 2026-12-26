@@ -1,3 +1,4 @@
+import React from 'react';
 const RADIUS = 46;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 
