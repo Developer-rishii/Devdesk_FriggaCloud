@@ -1,3 +1,4 @@
+import React from 'react';
 import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth.js';
@@ -5,7 +6,7 @@ import { useToast } from '../../hooks/useToast.js';
 import { getApiErrorMessage } from '../../services/api.js';
 
 const TECH_STACK = ['TypeScript', 'React', 'Node.js', 'MongoDB', 'Tailwind'];
-const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
+const MAX_RAW_BYTES = 15 * 1024 * 1024;
 
 function getInitials(name = '') {
   return (
@@ -24,6 +25,30 @@ function readImageAsDataUrl(file) {
     reader.onload = () => resolve(String(reader.result || ''));
     reader.onerror = () => reject(new Error('Failed to read selected image.'));
     reader.readAsDataURL(file);
+  });
+}
+
+async function compressImage(file, maxWidth, maxHeight) {
+  const rawUrl = await readImageAsDataUrl(file);
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => {
+      const scale = Math.min(1, maxWidth / img.width, maxHeight / img.height);
+      const width = Math.max(1, Math.round(img.width * scale));
+      const height = Math.max(1, Math.round(img.height * scale));
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) {
+        resolve(rawUrl);
+        return;
+      }
+      ctx.drawImage(img, 0, 0, width, height);
+      resolve(canvas.toDataURL('image/jpeg', 0.85));
+    };
+    img.onerror = () => resolve(rawUrl);
+    img.src = rawUrl;
   });
 }
 
@@ -49,14 +74,17 @@ export function ProfileHeroCard({ user, metrics }) {
       return;
     }
 
-    if (file.size > MAX_IMAGE_BYTES) {
-      toast.error('Image size must be 2 MB or smaller.');
+    if (file.size > MAX_RAW_BYTES) {
+      toast.error('Image size must be 15 MB or smaller.');
       return;
     }
 
     setUploading(field);
     try {
-      const dataUrl = await readImageAsDataUrl(file);
+      const dataUrl =
+        field === 'avatarUrl'
+          ? await compressImage(file, 512, 512)
+          : await compressImage(file, 1600, 600);
       await updateProfile({ [field]: dataUrl });
       toast.success(
         field === 'avatarUrl'
@@ -170,40 +198,19 @@ export function ProfileHeroCard({ user, metrics }) {
             </div>
           </div>
 
-          <div className="flex flex-col items-start lg:items-end gap-2.5">
-            <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                disabled={uploading === 'avatarUrl'}
-                onClick={() => avatarInputRef.current?.click()}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-light-on-surface text-light-surface-container-lowest text-xs font-medium hover:opacity-90 transition-opacity cursor-pointer disabled:opacity-60"
+          <div className="flex flex-wrap items-center gap-1.5 lg:justify-end">
+            {TECH_STACK.map((skill, idx) => (
+              <span
+                key={skill}
+                className={`px-2.5 py-0.5 rounded-full text-xs font-semibold ${
+                  idx === 0
+                    ? 'bg-light-secondary-container text-light-on-secondary-container'
+                    : 'bg-light-surface-container-low border border-light-outline-variant text-light-on-surface-variant'
+                }`}
               >
-                <span>{uploading === 'avatarUrl' ? 'Uploading...' : 'Upload Photo'}</span>
-              </button>
-              <button
-                type="button"
-                disabled={uploading === 'coverUrl'}
-                onClick={() => coverInputRef.current?.click()}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface text-xs font-medium hover:bg-light-surface-container-low transition-colors cursor-pointer disabled:opacity-60"
-              >
-                <span>Upload Cover</span>
-              </button>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-1.5">
-              {TECH_STACK.map((skill, idx) => (
-                <span
-                  key={skill}
-                  className={`px-2.5 py-0.5 rounded-full text-xs font-semibold ${
-                    idx === 0
-                      ? 'bg-light-secondary-container text-light-on-secondary-container'
-                      : 'bg-light-surface-container-low border border-light-outline-variant text-light-on-surface-variant'
-                  }`}
-                >
-                  {skill}
-                </span>
-              ))}
-            </div>
+                {skill}
+              </span>
+            ))}
           </div>
         </div>
 

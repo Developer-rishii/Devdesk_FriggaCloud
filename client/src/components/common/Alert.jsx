@@ -1,3 +1,4 @@
+import React from 'react';
 export function Alert({ type = 'error', message }) {
   if (!message) return null;
 

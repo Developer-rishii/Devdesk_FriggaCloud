@@ -3,11 +3,14 @@ import {
   loginUser,
   registerUser,
   updateUserProfile,
+  verifyRegistrationOtp,
+  verifyLoginOtp,
 } from '../services/auth.service.js';
 import {
   loginSchema,
   registerSchema,
   updateProfileSchema,
+  verifyLoginOtpSchema,
 } from '../validators/auth.validator.js';
 
 const COOKIE_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
@@ -29,14 +32,8 @@ function getCookieOptions() {
 export async function register(req, res, next) {
   try {
     const validated = registerSchema.parse(req.body);
-    const { user, token } = await registerUser(validated);
-
-    res.cookie(AUTH_COOKIE_NAME, token, getCookieOptions());
-    res.status(201).json({
-      message: 'Registration successful.',
-      user,
-      token,
-    });
+    const challenge = await registerUser(validated);
+    res.status(202).json(challenge);
   } catch (error) {
     next(error);
   }
@@ -48,13 +45,43 @@ export async function register(req, res, next) {
 export async function login(req, res, next) {
   try {
     const validated = loginSchema.parse(req.body);
-    const { user, token } = await loginUser(validated);
+    const challenge = await loginUser(validated);
+
+    res.status(200).json(challenge);
+  } catch (error) {
+    next(error);
+  }
+}
+
+/**
+ * POST /api/auth/login/verify
+ */
+export async function verifyLogin(req, res, next) {
+  try {
+    const validated = verifyLoginOtpSchema.parse(req.body);
+    const { user, token } = await verifyLoginOtp(validated);
 
     res.cookie(AUTH_COOKIE_NAME, token, getCookieOptions());
     res.status(200).json({
       message: 'Login successful.',
       user,
-      token,
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
+/**
+ * POST /api/auth/register/verify
+ */
+export async function verifyRegistration(req, res, next) {
+  try {
+    const validated = verifyLoginOtpSchema.parse(req.body);
+    const { user, token } = await verifyRegistrationOtp(validated);
+    res.cookie(AUTH_COOKIE_NAME, token, getCookieOptions());
+    res.status(200).json({
+      message: 'Registration successful.',
+      user,
     });
   } catch (error) {
     next(error);

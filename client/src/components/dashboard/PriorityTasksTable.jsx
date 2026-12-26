@@ -1,3 +1,4 @@
+import React from 'react';
 import { useState } from 'react';
 
 const PRIORITY_FILTERS = ['all', 'Critical', 'High', 'Medium', 'Low'];

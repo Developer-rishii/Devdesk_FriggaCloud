@@ -1,3 +1,4 @@
+import React from 'react';
 function formatPercent(count, total) {
   if (!total) return '0%';
   return `${((count / total) * 100).toFixed(1)}%`;

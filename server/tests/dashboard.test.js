@@ -21,6 +21,7 @@ const testUser = {
   name: 'Rushikesh Sawarkar',
   email: 'rushi@example.com',
   role: 'developer',
+  emailVerified: true,
   toSafeObject() {
     return {
       id: this._id,
