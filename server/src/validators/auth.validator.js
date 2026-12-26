@@ -62,3 +62,8 @@ export const updateProfileSchema = z
   .refine((data) => Object.keys(data).length > 0, {
     message: 'At least one profile field must be provided',
   });
+
+export const verifyLoginOtpSchema = z.object({
+  challengeId: z.string().uuid('Invalid sign-in challenge.'),
+  code: z.string().regex(/^\d{6}$/, 'Enter the 6-digit verification code.'),
+});

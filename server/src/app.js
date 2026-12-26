@@ -2,6 +2,7 @@ import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import express from 'express';
 import helmet from 'helmet';
+import { requireCookieCsrfProtection } from './middleware/csrf.middleware.js';
 import {
   errorHandler,
   notFoundHandler,
@@ -24,6 +25,7 @@ app.use(
 );
 app.use(express.json({ limit: '5mb' }));
 app.use(cookieParser());
+app.use(requireCookieCsrfProtection);
 
 app.use('/api/health', healthRoutes);
 app.use('/api/auth', authRoutes);

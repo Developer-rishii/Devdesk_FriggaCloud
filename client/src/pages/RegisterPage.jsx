@@ -10,11 +10,13 @@ import { getApiErrorMessage } from '../services/api.js';
 import { registerFormSchema } from '../utils/authValidation.js';
 
 export function RegisterPage() {
-  const { register: registerAccount } = useAuth();
+  const { register: registerAccount, verifyRegistration } = useAuth();
   const toast = useToast();
   const navigate = useNavigate();
   const [serverError, setServerError] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [challengeId, setChallengeId] = useState('');
+  const [code, setCode] = useState('');
 
   const {
     register,
@@ -32,12 +34,27 @@ export function RegisterPage() {
   async function onSubmit(values) {
     setServerError('');
     try {
-      await registerAccount(values);
-      toast.success('Account created! Welcome to DevDesk.');
-      navigate('/dashboard', { replace: true });
+      if (challengeId) {
+        if (!/^\d{6}$/.test(code)) {
+          setServerError('Enter the 6-digit verification code.');
+          return;
+        }
+        await verifyRegistration({ challengeId, code });
+        toast.success('Account created! Welcome to DevDesk.');
+        navigate('/dashboard', { replace: true });
+      } else {
+        const challenge = await registerAccount(values);
+        setChallengeId(challenge.challengeId);
+        toast.info('Verification code sent to your email.');
+      }
     } catch (error) {
       setServerError(
-        getApiErrorMessage(error, 'Unable to create account. Please try again.')
+        getApiErrorMessage(
+          error,
+          challengeId
+            ? 'Unable to verify email code. Please try again.'
+            : 'Unable to create account. Please try again.'
+        )
       );
     }
   }
@@ -110,91 +127,138 @@ export function RegisterPage() {
           className="lg:col-span-6 p-6 lg:p-10 flex flex-col justify-center gap-4 bg-light-surface-container-lowest"
         >
           <div className="text-center pb-1">
-            <h1 className="text-2xl font-semibold text-light-on-surface">Join Us</h1>
+            <h1 className="text-2xl font-semibold text-light-on-surface">
+              {challengeId ? 'Verify Email' : 'Join Us'}
+            </h1>
           </div>
 
           <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4" noValidate>
             <Alert message={serverError} />
 
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor="email" className="text-xs font-medium text-light-on-surface">
-                Work Email
-              </label>
-              <input
-                id="email"
-                type="email"
-                autoComplete="email"
-                placeholder="you@devdesk.dev"
-                className={`w-full px-3.5 py-2.5 rounded-xl border bg-light-surface-container-low text-light-on-surface placeholder:text-light-on-surface-variant text-sm focus:bg-light-surface-container-lowest focus:outline-none focus:ring-1 transition ${
-                  errors.email
-                    ? 'border-light-error focus:border-light-error focus:ring-light-error'
-                    : 'border-light-outline-variant focus:border-light-primary focus:ring-light-primary'
-                }`}
-                {...register('email')}
-              />
-              {errors.email && (
-                <p className="text-xs text-light-error">{errors.email.message}</p>
-              )}
-            </div>
-
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor="name" className="text-xs font-medium text-light-on-surface">
-                Full Name
-              </label>
-              <input
-                id="name"
-                type="text"
-                autoComplete="name"
-                placeholder="Rushikesh Sawarkar"
-                className={`w-full px-3.5 py-2.5 rounded-xl border bg-light-surface-container-low text-light-on-surface placeholder:text-light-on-surface-variant text-sm focus:bg-light-surface-container-lowest focus:outline-none focus:ring-1 transition ${
-                  errors.name
-                    ? 'border-light-error focus:border-light-error focus:ring-light-error'
-                    : 'border-light-outline-variant focus:border-light-primary focus:ring-light-primary'
-                }`}
-                {...register('name')}
-              />
-              {errors.name && (
-                <p className="text-xs text-light-error">{errors.name.message}</p>
-              )}
-            </div>
-
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor="password" className="text-xs font-medium text-light-on-surface">
-                Password
-              </label>
-              <div className="relative flex items-center">
-                <input
-                  id="password"
-                  type={showPassword ? 'text' : 'password'}
-                  autoComplete="new-password"
-                  placeholder="Create a strong password"
-                  className={`w-full pl-3.5 pr-12 py-2.5 rounded-xl border bg-light-surface-container-low text-light-on-surface placeholder:text-light-on-surface-variant text-sm focus:bg-light-surface-container-lowest focus:outline-none focus:ring-1 transition ${
-                    errors.password
-                      ? 'border-light-error focus:border-light-error focus:ring-light-error'
-                      : 'border-light-outline-variant focus:border-light-primary focus:ring-light-primary'
-                  }`}
-                  {...register('password')}
-                />
+            {challengeId ? (
+              <>
+                <p className="text-xs text-light-on-surface-variant">
+                  Enter the 6-digit code sent to your email to verify the account.
+                </p>
+                <div className="flex flex-col gap-1.5">
+                  <label htmlFor="code" className="text-xs font-medium text-light-on-surface">
+                    Email verification code
+                  </label>
+                  <input
+                    id="code"
+                    type="text"
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    placeholder="123456"
+                    value={code}
+                    maxLength={6}
+                    onChange={(event) =>
+                      setCode(event.target.value.replace(/\D/g, '').slice(0, 6))
+                    }
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-light-outline-variant bg-light-surface-container-low text-light-on-surface placeholder:text-light-on-surface-variant text-sm focus:bg-light-surface-container-lowest focus:border-light-primary focus:outline-none focus:ring-1 focus:ring-light-primary"
+                  />
+                </div>
                 <button
                   type="button"
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  onClick={() => setShowPassword((prev) => !prev)}
-                  className="absolute right-3 inline-flex items-center justify-center text-xs font-medium text-light-on-surface-variant hover:text-light-on-surface cursor-pointer"
+                  onClick={() => {
+                    setChallengeId('');
+                    setCode('');
+                    setServerError('');
+                  }}
+                  className="self-start text-xs font-medium text-light-primary hover:underline cursor-pointer"
                 >
-                  {showPassword ? 'Hide' : 'Show'}
+                  Change registration details
                 </button>
-              </div>
-              {errors.password ? (
-                <p className="text-xs text-light-error">{errors.password.message}</p>
-              ) : (
-                <p className="text-xs text-light-on-surface-variant">
-                  At least 6 characters.
-                </p>
-              )}
-            </div>
+              </>
+            ) : (
+              <>
+                <div className="flex flex-col gap-1.5">
+                  <label htmlFor="email" className="text-xs font-medium text-light-on-surface">
+                    Work Email
+                  </label>
+                  <input
+                    id="email"
+                    type="email"
+                    autoComplete="email"
+                    placeholder="you@devdesk.dev"
+                    className={`w-full px-3.5 py-2.5 rounded-xl border bg-light-surface-container-low text-light-on-surface placeholder:text-light-on-surface-variant text-sm focus:bg-light-surface-container-lowest focus:outline-none focus:ring-1 transition ${
+                      errors.email
+                        ? 'border-light-error focus:border-light-error focus:ring-light-error'
+                        : 'border-light-outline-variant focus:border-light-primary focus:ring-light-primary'
+                    }`}
+                    {...register('email')}
+                  />
+                  {errors.email && (
+                    <p className="text-xs text-light-error">{errors.email.message}</p>
+                  )}
+                </div>
+
+                <div className="flex flex-col gap-1.5">
+                  <label htmlFor="name" className="text-xs font-medium text-light-on-surface">
+                    Full Name
+                  </label>
+                  <input
+                    id="name"
+                    type="text"
+                    autoComplete="name"
+                    placeholder="Rushikesh Sawarkar"
+                    className={`w-full px-3.5 py-2.5 rounded-xl border bg-light-surface-container-low text-light-on-surface placeholder:text-light-on-surface-variant text-sm focus:bg-light-surface-container-lowest focus:outline-none focus:ring-1 transition ${
+                      errors.name
+                        ? 'border-light-error focus:border-light-error focus:ring-light-error'
+                        : 'border-light-outline-variant focus:border-light-primary focus:ring-light-primary'
+                    }`}
+                    {...register('name')}
+                  />
+                  {errors.name && (
+                    <p className="text-xs text-light-error">{errors.name.message}</p>
+                  )}
+                </div>
+
+                <div className="flex flex-col gap-1.5">
+                  <label htmlFor="password" className="text-xs font-medium text-light-on-surface">
+                    Password
+                  </label>
+                  <div className="relative flex items-center">
+                    <input
+                      id="password"
+                      type={showPassword ? 'text' : 'password'}
+                      autoComplete="new-password"
+                      placeholder="Create a strong password"
+                      className={`w-full pl-3.5 pr-12 py-2.5 rounded-xl border bg-light-surface-container-low text-light-on-surface placeholder:text-light-on-surface-variant text-sm focus:bg-light-surface-container-lowest focus:outline-none focus:ring-1 transition ${
+                        errors.password
+                          ? 'border-light-error focus:border-light-error focus:ring-light-error'
+                          : 'border-light-outline-variant focus:border-light-primary focus:ring-light-primary'
+                      }`}
+                      {...register('password')}
+                    />
+                    <button
+                      type="button"
+                      aria-label={showPassword ? 'Hide password' : 'Show password'}
+                      onClick={() => setShowPassword((prev) => !prev)}
+                      className="absolute right-3 inline-flex items-center justify-center text-xs font-medium text-light-on-surface-variant hover:text-light-on-surface cursor-pointer"
+                    >
+                      {showPassword ? 'Hide' : 'Show'}
+                    </button>
+                  </div>
+                  {errors.password ? (
+                    <p className="text-xs text-light-error">{errors.password.message}</p>
+                  ) : (
+                    <p className="text-xs text-light-on-surface-variant">
+                      At least 6 characters.
+                    </p>
+                  )}
+                </div>
+              </>
+            )}
 
             <Button type="submit" loading={isSubmitting} className="w-full rounded-xl">
-              {isSubmitting ? 'Creating account...' : 'Continue'}
+              {isSubmitting
+                ? challengeId
+                  ? 'Verifying...'
+                  : 'Sending code...'
+                : challengeId
+                  ? 'Verify email'
+                  : 'Continue'}
             </Button>
           </form>
 

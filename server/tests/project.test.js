@@ -16,6 +16,7 @@ const owner = {
   name: 'Project Owner',
   email: 'owner@example.com',
   role: 'developer',
+  emailVerified: true,
   toSafeObject() {
     return { id: this._id, name: this.name, email: this.email };
   },
@@ -25,6 +26,7 @@ const member = {
   name: 'Project Member',
   email: 'member@example.com',
   role: 'developer',
+  emailVerified: true,
   toSafeObject() {
     return { id: this._id, name: this.name, email: this.email };
   },
@@ -34,6 +36,7 @@ const otherUser = {
   name: 'Other User',
   email: 'other@example.com',
   role: 'developer',
+  emailVerified: true,
   toSafeObject() {
     return { id: this._id, name: this.name, email: this.email };
   },

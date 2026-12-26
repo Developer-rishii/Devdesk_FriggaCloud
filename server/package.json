@@ -21,6 +21,7 @@
     "helmet": "^9.0.0",
     "jsonwebtoken": "^9.0.3",
     "mongoose": "^8.9.5",
+    "nodemailer": "^11.4.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
