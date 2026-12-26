@@ -57,10 +57,10 @@ export const taskIdSchema = z.object({
 });
 
 export const taskQuerySchema = z.object({
-  project: z.string().optional(),
+  project: objectId.optional(),
   search: z.string().trim().max(200).optional(),
   status: z.enum(['Todo', 'In Progress', 'In Review', 'Completed']).optional(),
   priority: z.enum(['Low', 'Medium', 'High', 'Critical']).optional(),
-  assignedTo: z.string().optional(),
+  assignedTo: objectId.optional(),
   sort: z.enum(['newest', 'oldest', 'dueDate']).optional(),
 });

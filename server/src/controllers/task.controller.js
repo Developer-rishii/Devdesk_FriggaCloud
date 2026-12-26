@@ -13,6 +13,10 @@ import {
   taskStatusSchema,
   updateTaskSchema,
 } from '../validators/task.validator.js';
+import {
+  create as createTaskCommentHandler,
+  list as listTaskCommentsHandler,
+} from './taskComment.controller.js';
 
 export async function create(req, res, next) {
   try {
@@ -75,3 +79,6 @@ export async function remove(req, res, next) {
     next(error);
   }
 }
+
+export const createComment = createTaskCommentHandler;
+export const listComments = listTaskCommentsHandler;
