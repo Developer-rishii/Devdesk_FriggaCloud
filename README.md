@@ -62,6 +62,12 @@ Small engineering teams often juggle spreadsheets, chat threads, and disconnecte
 - **Helmet**, **CORS**, **cookie-parser**, **express-rate-limit**
 - **Node Test Runner (`node --test`)**, **Supertest**, **mongodb-memory-server**
 
+### Tools, Design & Deployment
+- **Postman** — Manual API testing and endpoint verification
+- **Stitch** — UI design and layout generation (adapted into React + Tailwind components)
+- **Vercel** — Frontend deployment (`client/`, SPA rewrites via `client/vercel.json`)
+- **Render** — Backend API deployment (`server/`, health check on `/api/health`)
+
 ---
 
 ## Project Structure
@@ -97,8 +103,12 @@ devdesk/
 └── docs/
     ├── PROJECT_DOCUMENTATION.md
     ├── API_DOCUMENTATION.md
+    ├── SRS.md
     ├── TESTING.md
-    └── CODE0_USAGE.md
+    ├── TestCases.xlsx
+    ├── CODE0_USAGE.md
+    ├── project_screenshots/    # Application UI screenshots
+    └── code0_screenshot/       # Code0 AI development screenshots
 ```
 
 ## Getting Started
@@ -200,9 +210,33 @@ See [docs/TESTING.md](docs/TESTING.md) for the full test suite breakdown and ver
 
 ---
 
+## Screenshots
+
+All application screenshots are stored in [`docs/project_screenshots/`](docs/project_screenshots/), and Code0 AI development screenshots are stored in [`docs/code0_screenshot/`](docs/code0_screenshot/).
+
+### Application Screens
+
+| Screen | Preview |
+| --- | --- |
+| Screenshot 525 | ![Screenshot 525](docs/project_screenshots/Screenshot%20(525).png) |
+| Screenshot 526 | ![Screenshot 526](docs/project_screenshots/Screenshot%20(526).png) |
+| Screenshot 528 | ![Screenshot 528](docs/project_screenshots/Screenshot%20(528).png) |
+| Screenshot 529 | ![Screenshot 529](docs/project_screenshots/Screenshot%20(529).png) |
+| Screenshot 530 | ![Screenshot 530](docs/project_screenshots/Screenshot%20(530).png) |
+| Screenshot 531 | ![Screenshot 531](docs/project_screenshots/Screenshot%20(531).png) |
+| Screenshot 532 | ![Screenshot 532](docs/project_screenshots/Screenshot%20(532).png) |
+| Screenshot 533 | ![Screenshot 533](docs/project_screenshots/Screenshot%20(533).png) |
+| Screenshot 534 | ![Screenshot 534](docs/project_screenshots/Screenshot%20(534).png) |
+| Screenshot 535 | ![Screenshot 535](docs/project_screenshots/Screenshot%20(535).png) |
+| Screenshot 536 | ![Screenshot 536](docs/project_screenshots/Screenshot%20(536).png) |
+
+---
+
 ## Detailed Documentation
 
 - [Project Documentation](docs/PROJECT_DOCUMENTATION.md) — Objectives, modules, architecture, workflows, and database schema
 - [API Documentation](docs/API_DOCUMENTATION.md) — Endpoints, auth requirements, validation rules, and request/response examples
+- [Software Requirements Specification (SRS)](docs/SRS.md) — Lean ISO/IEC/IEEE 29148 requirements & traceability matrix
 - [Testing Documentation](docs/TESTING.md) — Test strategy, test cases, verified results, and known limitations
-- [Code0 AI Development Usage](docs/CODE0_USAGE.md) — Recorded AI-assisted development activities and evidence
+- [Manual Test Cases (Excel)](docs/TestCases.xlsx) — Practical No. 9 manual test case design workbook (12 sheets, 48 TCs)
+- [Code0 AI Development Usage](docs/CODE0_USAGE.md) — Recorded AI-assisted development activities and evidence ([screenshots](docs/code0_screenshot/))
