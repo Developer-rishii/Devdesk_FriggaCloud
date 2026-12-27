@@ -101,24 +101,6 @@ devdesk/
     └── CODE0_USAGE.md
 ```
 
----
-
-## Screenshots
-
-> **Manual Action Required:** Capture fresh screenshots from the running app and save them under `docs/screenshots/`, then replace each placeholder below with Markdown image links (e.g., `![Dashboard](docs/screenshots/dashboard.png)`).
-
-| View | Screenshot Status |
-| --- | --- |
-| Landing Page & Pricing | `[Manual: docs/screenshots/home.png]` |
-| Sign In / Email OTP | `[Manual: docs/screenshots/login.png]` |
-| Analytics Dashboard | `[Manual: docs/screenshots/dashboard.png]` |
-| Projects & Members | `[Manual: docs/screenshots/projects.png]` |
-| Kanban Board | `[Manual: docs/screenshots/kanban.png]` |
-| Billing & Razorpay Plans | `[Manual: docs/screenshots/billing.png]` |
-| User Profile | `[Manual: docs/screenshots/profile.png]` |
-
----
-
 ## Getting Started
 
 ### Prerequisites
