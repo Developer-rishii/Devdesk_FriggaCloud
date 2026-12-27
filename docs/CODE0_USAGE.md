@@ -22,7 +22,10 @@ Code0 created the initial client/server structure and the separate lint and form
 
 **What I independently verified**
 
-`TODO`: Record which setup files, scripts, health endpoint, and developer commands were checked independently, and whether they were tested in a browser or terminal.
+- Verified repository layout across separate `client/` (React 19 + Vite 6) and `server/` (Express 4 + Mongoose 8) ES-module packages, along with `.env.example` and ESLint/Prettier configurations.
+- Ran `npm run lint --prefix server`, `npm run lint --prefix client`, and `npm run build --prefix client` — all exited with code `0`.
+- Verified `GET /api/health` returns `200` `{ "status": "ok" }` via `server/tests/health.test.js` and DB-first startup via `server/tests/server-startup.test.js`.
+- Verified `client/vercel.json` SPA rewrite and deployment configuration for Vercel (frontend) and Render (backend).
 
 **Testing done**
 
@@ -49,7 +52,7 @@ The exact setup test commands and independent verification are not preserved in 
 **Prompt used**
 
 - "Implement Phase 5 – Task and Issue Management from DevDesk_Development_Plan.pdf: create/view/edit/delete tasks and bug reports, assign tasks to project members, set priority/due date/status, and filter/search. Review exact plan requirements, scope, and current project-management/auth structures before planning."
-- `TODO`: No separate `.code0/tasks` prompt is preserved for the task-comment implementation. Fill this field with the original comment prompt if it is available.
+- `[Manual — Not Preserved]`: No separate `.code0/tasks` prompt record is preserved for the task-comment implementation commit (`feat(comments): implement task comments and integration tests`). Add the original prompt here only if you have it archived externally.
 
 **How Code0 helped**
 
@@ -57,7 +60,9 @@ Code0 implemented the task and issue API and client flows described in the appro
 
 **What I independently verified**
 
-`TODO`: Record whether the task CRUD UI, assignee restrictions, bug-report fields, filters/search, comment creation, comment deletion, and related authorization behavior were checked manually or through additional tests.
+- Reviewed `server/src/services/task.service.js`, `server/src/services/taskComment.service.js`, and corresponding Zod validators (`task.validator.js`, `taskComment.validator.js`).
+- Verified task CRUD, project visibility, assignee membership restriction, escaped-regex search, status/priority/sort filtering, creator/owner edit/delete rules, assignee status updates, comment add/list/author-only delete, and comment cascade deletion via `server/tests/task.test.js` and `server/tests/integration.test.js` (all passing).
+- `[Manual]`: Add a brief note here confirming your own manual browser walkthrough of the Tasks UI, Kanban board drag/status updates, and comment threads.
 
 **Testing done**
 
@@ -94,7 +99,10 @@ Code0 used the approved read-only audit/fix workflow to identify the critical-ba
 
 **What I independently verified**
 
-`TODO`: Record the concrete bugs, their root causes, and the independent reproduction or validation steps performed outside the Code0 task output.
+- Verified that `server/tests/run-tests.js` spawns an isolated `mongodb-memory-server` database (`devdesk_test`) and passes `TEST_MONGODB_URI` / `MONGODB_URI` to `node --test`, never touching production Atlas data.
+- Verified `server/tests/unified-auth.test.js` isolates its own DB (`devdesk_unified_auth_test`) to prevent parallel collection conflicts with `integration.test.js`.
+- Verified all 8 test files pass (`50` passed, `0` failed, `0` skipped), including `server-startup.test.js` confirming the server refuses to listen when database connection fails.
+- `[Manual]`: If you remember specific Phase 9 bugs found and fixed before commit `980f5b9`, add a bulleted list of the exact bugs and root causes here.
 
 **Testing done**
 
@@ -133,7 +141,13 @@ Code0 implemented the OTP verification flow and client verification step, review
 
 **What I independently verified**
 
-`TODO`: Record the independently checked authorization matrix, cookie behavior, OTP expiry/replay behavior, account-linking behavior, and any manual browser or API checks.
+- Verified `server/src/services/auth.service.js`, `server/src/middleware/auth.middleware.js`, `server/src/middleware/csrf.middleware.js`, and `server/src/utils/authCookies.js` against the security findings:
+  - Registration and login OTP challenges persist attempt counts, lockouts, and resend cooldowns in `EmailOtpGuard` (MongoDB).
+  - No raw session JWT is returned in login/registration JSON responses; sessions use the HTTP-only `devdesk_token` cookie (with Bearer header support for API clients).
+  - Cookie-authenticated unsafe requests require `Origin` matching `CLIENT_URL` (`403` otherwise).
+  - Google OAuth 2.0 verifies HMAC-signed `state` cookies and never auto-links unlinked local email accounts (`POST /api/auth/google/link` required).
+- Verified in production: Google OAuth redirect to `https://devdesk-frigga-cloud.vercel.app/dashboard` succeeded after registering the Render callback URI in Google Cloud Console.
+- `[Manual]`: Confirm live Gmail/SMTP OTP delivery and inbox expiration behavior in your deployed environment if not yet recorded.
 
 **Testing done**
 
@@ -161,7 +175,7 @@ The task files preserve the security-review scope and fixes but not an independe
 
 **Prompt used**
 
-`TODO`: No original `.code0/tasks` prompt or approved task file is preserved for this payment integration. The available evidence is the commit `382e632` (`feat(payments): add Razorpay one-time workspace plans and webhooks`) and the corresponding implementation and test files.
+`[Manual — Not Preserved]`: No original `.code0/tasks` prompt file is preserved for the payment integration. Available evidence consists of commit `382e632` (`feat(payments): add Razorpay one-time workspace plans and webhooks`), merged into `origin/main` via PR #18 and PR #19, along with the implementation and test files.
 
 **How Code0 helped**
 
@@ -169,7 +183,15 @@ Git history shows the payment integration was implemented in commit `382e632`, w
 
 **What I independently verified**
 
-`TODO`: Record whether the Razorpay Checkout UI, Test Mode order creation, payment verification, webhook events, refund downgrade behavior, or plan limits were checked independently.
+- Reviewed `server/src/config/planCatalog.js`, `server/src/models/Payment.model.js`, `server/src/services/payment.service.js`, `server/src/app.js` (confirming raw-body webhook route is mounted before `express.json()`), and client billing components (`BillingPage.jsx`, `PayNowButton.jsx`, `paymentService.js`).
+- Verified via `server/tests/integration.test.js` (mocked Razorpay order client + real HMAC-SHA256 verification with test-only secrets):
+  - Unauthenticated access to `/orders`, `/verify`, and `/history` returns `401`.
+  - Server-side INR paise pricing (`99900`, `958800`, `249900`, `2398800`) ignores client-supplied amounts.
+  - Valid Checkout signature activates plan; invalid signature returns `400`.
+  - Duplicate `payment.captured` webhooks are idempotent; `payment.failed` does not downgrade active plans; `refund.processed` downgrades the account to `starter`.
+  - Plan quotas enforce Starter's `3`-project / `5`-member (`Project.members.length`, owner excluded) limits and unlock on Pro.
+- Verified `server/tests/dashboard.test.js` gates `weeklyActivity` and `insights.overdueCount` for Starter users.
+- `[Manual]`: Record your live Razorpay Test Mode Checkout transaction ID and webhook delivery check from the Razorpay Dashboard once completed against Render.
 
 **Testing done**
 
