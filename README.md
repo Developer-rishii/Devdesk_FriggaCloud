@@ -4,8 +4,7 @@ DevDesk is a full-stack **MERN** (MongoDB, Express, React, Node.js) developer ta
 
 It combines secure unified authentication (Email/Password + 6-digit Email OTP + Google OAuth 2.0 + Password Reset), role-aware project and task collaboration, a drag-and-drop Kanban board, an analytics dashboard, user profile management, and flat-workspace Razorpay Test Mode billing.
 
-> **Live Demo:** `TODO: Add live frontend URL` · **API URL:** `TODO: Add live Render backend URL`
-
+> **Live Demo (Vercel):** https://devdesk-frigga-cloud.vercel.app · **API (Render):** https://devdesk-friggacloud.onrender.com (`GET /api/health`)
 ---
 
 ## Problem Statement
@@ -106,17 +105,17 @@ devdesk/
 
 ## Screenshots
 
-> `TODO`: Capture fresh screenshots from your running app and commit them under `docs/screenshots/` to replace the placeholders below.
+> **Manual Action Required:** Capture fresh screenshots from the running app and save them under `docs/screenshots/`, then replace each placeholder below with Markdown image links (e.g., `![Dashboard](docs/screenshots/dashboard.png)`).
 
-| View | Screenshot |
+| View | Screenshot Status |
 | --- | --- |
-| Landing Page & Pricing | `TODO: docs/screenshots/home.png` |
-| Sign In / Email OTP | `TODO: docs/screenshots/login.png` |
-| Analytics Dashboard | `TODO: docs/screenshots/dashboard.png` |
-| Projects & Members | `TODO: docs/screenshots/projects.png` |
-| Kanban Board | `TODO: docs/screenshots/kanban.png` |
-| Billing & Razorpay Plans | `TODO: docs/screenshots/billing.png` |
-| User Profile | `TODO: docs/screenshots/profile.png` |
+| Landing Page & Pricing | `[Manual: docs/screenshots/home.png]` |
+| Sign In / Email OTP | `[Manual: docs/screenshots/login.png]` |
+| Analytics Dashboard | `[Manual: docs/screenshots/dashboard.png]` |
+| Projects & Members | `[Manual: docs/screenshots/projects.png]` |
+| Kanban Board | `[Manual: docs/screenshots/kanban.png]` |
+| Billing & Razorpay Plans | `[Manual: docs/screenshots/billing.png]` |
+| User Profile | `[Manual: docs/screenshots/profile.png]` |
 
 ---
 
@@ -164,10 +163,10 @@ RAZORPAY_KEY_SECRET=your_razorpay_key_secret
 RAZORPAY_WEBHOOK_SECRET=your_razorpay_webhook_secret
 ```
 
-Optional frontend variable (only needed when frontend and backend are hosted on different origins):
+Optional frontend variable (required when frontend and backend are hosted on different origins, e.g., Vercel + Render):
 
 ```env
-VITE_API_URL=https://<your-backend-url>/api
+VITE_API_URL=https://devdesk-friggacloud.onrender.com/api
 ```
 
 In local development, `client/vite.config.js` proxies `/api` to `http://localhost:5000`.
