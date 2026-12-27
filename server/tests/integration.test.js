@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
+import { createHmac } from 'node:crypto';
 import { after, before, beforeEach, test } from 'node:test';
 import mongoose from 'mongoose';
 import request from 'supertest';
 import app from '../src/app.js';
+import { Payment } from '../src/models/Payment.model.js';
 import { Project } from '../src/models/Project.model.js';
 import { Task } from '../src/models/Task.model.js';
 import { TaskComment } from '../src/models/TaskComment.model.js';
@@ -10,6 +12,7 @@ import { EmailOtpGuard } from '../src/models/EmailOtpGuard.model.js';
 import { LoginChallenge } from '../src/models/LoginChallenge.model.js';
 import { User } from '../src/models/User.model.js';
 import { mailService } from '../src/services/email.service.js';
+import { setRazorpayClientForTest } from '../src/services/payment.service.js';
 import { signToken } from '../src/utils/jwt.js';
 
 let server;
@@ -19,6 +22,15 @@ let outsider;
 let project;
 const sentOtpEmails = [];
 const originalSendOtpEmail = mailService.sendOtpEmail;
+const originalRazorpayKeyId = process.env.RAZORPAY_KEY_ID;
+const originalRazorpayKeySecret = process.env.RAZORPAY_KEY_SECRET;
+const originalRazorpayWebhookSecret = process.env.RAZORPAY_WEBHOOK_SECRET;
+const recordedOrders = [];
+let fakeOrderCounter = 1;
+
+function signHmac(payload, secret) {
+  return createHmac('sha256', secret).update(payload).digest('hex');
+}
 
 function auth(user) {
   return { Authorization: `Bearer ${signToken({ sub: user._id.toString() })}` };
@@ -36,7 +48,19 @@ before(async () => {
     TaskComment.init(),
     LoginChallenge.init(),
     EmailOtpGuard.init(),
+    Payment.init(),
   ]);
+  process.env.RAZORPAY_KEY_ID = 'rzp_test_integration_key';
+  process.env.RAZORPAY_KEY_SECRET = 'test_razorpay_key_secret';
+  process.env.RAZORPAY_WEBHOOK_SECRET = 'test_razorpay_webhook_secret';
+  setRazorpayClientForTest({
+    orders: {
+      create: async (payload) => {
+        recordedOrders.push(payload);
+        return { id: `order_test_${fakeOrderCounter++}`, ...payload };
+      },
+    },
+  });
   mailService.sendOtpEmail = async (email, code, purpose) => {
     sentOtpEmails.push({ email, code, purpose });
   };
@@ -49,9 +73,11 @@ beforeEach(async () => {
     TaskComment.deleteMany({}),
     LoginChallenge.deleteMany({}),
     EmailOtpGuard.deleteMany({}),
+    Payment.deleteMany({}),
     Project.deleteMany({}),
     User.deleteMany({}),
   ]);
+  recordedOrders.length = 0;
   owner = await User.create({
     name: 'Integration Owner',
     email: 'owner@example.com',
@@ -85,9 +111,17 @@ after(async () => {
     TaskComment.deleteMany({}),
     LoginChallenge.deleteMany({}),
     EmailOtpGuard.deleteMany({}),
+    Payment.deleteMany({}),
     Project.deleteMany({}),
     User.deleteMany({}),
   ]);
+  setRazorpayClientForTest(null);
+  if (originalRazorpayKeyId === undefined) delete process.env.RAZORPAY_KEY_ID;
+  else process.env.RAZORPAY_KEY_ID = originalRazorpayKeyId;
+  if (originalRazorpayKeySecret === undefined) delete process.env.RAZORPAY_KEY_SECRET;
+  else process.env.RAZORPAY_KEY_SECRET = originalRazorpayKeySecret;
+  if (originalRazorpayWebhookSecret === undefined) delete process.env.RAZORPAY_WEBHOOK_SECRET;
+  else process.env.RAZORPAY_WEBHOOK_SECRET = originalRazorpayWebhookSecret;
   mailService.sendOtpEmail = originalSendOtpEmail;
   await mongoose.disconnect();
 });
@@ -614,4 +648,232 @@ test('comment deletion validates IDs and task deletion cascades its comments', a
     .set(auth(owner));
   assert.equal(deletedTask.status, 204);
   assert.equal(await TaskComment.findById(comment._id), null);
+});
+
+test('payment endpoints require authentication and enforce server-side INR catalog pricing', async () => {
+  const unauthOrder = await request(server)
+    .post('/api/payments/orders')
+    .send({ planId: 'pro', billingCycle: 'monthly' });
+  const unauthVerify = await request(server)
+    .post('/api/payments/verify')
+    .send({
+      razorpay_order_id: 'order_1',
+      razorpay_payment_id: 'pay_1',
+      razorpay_signature: 'sig_1',
+    });
+  const unauthHistory = await request(server).get('/api/payments/history');
+
+  assert.equal(unauthOrder.status, 401);
+  assert.equal(unauthVerify.status, 401);
+  assert.equal(unauthHistory.status, 401);
+
+  const cases = [
+    { planId: 'pro', billingCycle: 'monthly', amount: 99900 },
+    { planId: 'pro', billingCycle: 'yearly', amount: 958800 },
+    { planId: 'enterprise', billingCycle: 'monthly', amount: 249900 },
+    { planId: 'enterprise', billingCycle: 'yearly', amount: 2398800 },
+  ];
+
+  for (const testCase of cases) {
+    const res = await request(server)
+      .post('/api/payments/orders')
+      .set(auth(owner))
+      .send({
+        planId: testCase.planId,
+        billingCycle: testCase.billingCycle,
+        amount: 100, // client-supplied price must be ignored
+      });
+    assert.equal(res.status, 201);
+    assert.equal(res.body.order.amount, testCase.amount);
+    assert.equal(res.body.order.currency, 'INR');
+    assert.equal(recordedOrders.at(-1).amount, testCase.amount);
+    assert.equal(recordedOrders.at(-1).currency, 'INR');
+  }
+});
+
+test('checkout verification validates HMAC, activates plan, and webhooks stay idempotent across capture/fail/refund', async () => {
+  const created = await request(server)
+    .post('/api/payments/orders')
+    .set(auth(owner))
+    .send({ planId: 'pro', billingCycle: 'monthly' });
+  assert.equal(created.status, 201);
+  const orderId = created.body.order.id;
+  const paymentId = 'pay_test_capture_1';
+
+  const badVerify = await request(server)
+    .post('/api/payments/verify')
+    .set(auth(owner))
+    .send({
+      razorpay_order_id: orderId,
+      razorpay_payment_id: paymentId,
+      razorpay_signature: 'invalid_signature',
+    });
+  assert.equal(badVerify.status, 400);
+  const stillStarter = await User.findById(owner._id);
+  assert.equal(stillStarter.plan, 'starter');
+
+  const validSig = signHmac(
+    `${orderId}|${paymentId}`,
+    process.env.RAZORPAY_KEY_SECRET,
+  );
+  const goodVerify = await request(server)
+    .post('/api/payments/verify')
+    .set(auth(owner))
+    .send({
+      razorpay_order_id: orderId,
+      razorpay_payment_id: paymentId,
+      razorpay_signature: validSig,
+    });
+  assert.equal(goodVerify.status, 200);
+  assert.equal(goodVerify.body.user.plan, 'pro');
+  assert.ok(goodVerify.body.user.planExpiresAt);
+  const firstExpiry = new Date(goodVerify.body.user.planExpiresAt).getTime();
+
+  // Bad webhook signature must be rejected
+  const captureRaw = JSON.stringify({
+    event: 'payment.captured',
+    payload: { payment: { entity: { id: paymentId, order_id: orderId } } },
+  });
+  const badWebhook = await request(server)
+    .post('/api/payments/webhook')
+    .set('Content-Type', 'application/json')
+    .set('x-razorpay-signature', 'wrong_webhook_sig')
+    .send(captureRaw);
+  assert.equal(badWebhook.status, 400);
+
+  // Duplicate payment.captured webhook must be idempotent
+  const dupWebhook = await request(server)
+    .post('/api/payments/webhook')
+    .set('Content-Type', 'application/json')
+    .set(
+      'x-razorpay-signature',
+      signHmac(captureRaw, process.env.RAZORPAY_WEBHOOK_SECRET),
+    )
+    .send(captureRaw);
+  assert.equal(dupWebhook.status, 200);
+  const afterDupUser = await User.findById(owner._id);
+  assert.equal(new Date(afterDupUser.planExpiresAt).getTime(), firstExpiry);
+  assert.equal(await Payment.countDocuments({ razorpayOrderId: orderId }), 1);
+
+  // payment.failed on a separate order marks it failed without changing active plan
+  const failOrder = await request(server)
+    .post('/api/payments/orders')
+    .set(auth(owner))
+    .send({ planId: 'enterprise', billingCycle: 'yearly' });
+  const failRaw = JSON.stringify({
+    event: 'payment.failed',
+    payload: {
+      payment: {
+        entity: {
+          id: 'pay_test_fail_1',
+          order_id: failOrder.body.order.id,
+          error_description: 'Bank declined',
+        },
+      },
+    },
+  });
+  const failWebhook = await request(server)
+    .post('/api/payments/webhook')
+    .set('Content-Type', 'application/json')
+    .set(
+      'x-razorpay-signature',
+      signHmac(failRaw, process.env.RAZORPAY_WEBHOOK_SECRET),
+    )
+    .send(failRaw);
+  assert.equal(failWebhook.status, 200);
+  const failedRecord = await Payment.findOne({
+    razorpayOrderId: failOrder.body.order.id,
+  });
+  assert.equal(failedRecord.status, 'failed');
+  assert.equal((await User.findById(owner._id)).plan, 'pro');
+
+  // refund.processed downgrades active paid user back to starter
+  const refundRaw = JSON.stringify({
+    event: 'refund.processed',
+    payload: {
+      refund: { entity: { id: 'rfnd_test_1', payment_id: paymentId } },
+    },
+  });
+  const refundWebhook = await request(server)
+    .post('/api/payments/webhook')
+    .set('Content-Type', 'application/json')
+    .set(
+      'x-razorpay-signature',
+      signHmac(refundRaw, process.env.RAZORPAY_WEBHOOK_SECRET),
+    )
+    .send(refundRaw);
+  assert.equal(refundWebhook.status, 200);
+  const refundedUser = await User.findById(owner._id);
+  assert.equal(refundedUser.plan, 'starter');
+  assert.equal(refundedUser.planExpiresAt, null);
+
+  const history = await request(server)
+    .get('/api/payments/history')
+    .set(auth(owner));
+  assert.equal(history.status, 200);
+  assert.equal(history.body.payments.length, 2);
+});
+
+test('plan limits enforce starter project/member caps and unlock on pro plan', async () => {
+  // Starter already owns 1 project (created in beforeEach). Add 2 more -> allowed.
+  for (let i = 2; i <= 3; i += 1) {
+    const res = await request(server)
+      .post('/api/projects')
+      .set(auth(owner))
+      .send({ name: `Starter Project ${i}` });
+    assert.equal(res.status, 201);
+  }
+  // 4th project exceeds Starter limit (3)
+  const blockedProject = await request(server)
+    .post('/api/projects')
+    .set(auth(owner))
+    .send({ name: 'Starter Project 4' });
+  assert.equal(blockedProject.status, 403);
+
+  // Starter member limit is 5 entries in Project.members (owner not counted).
+  // `project` already has 1 member (`member`). Add 4 more -> allowed.
+  const extraUsers = [];
+  for (let i = 1; i <= 5; i += 1) {
+    extraUsers.push(
+      await User.create({
+        name: `Extra ${i}`,
+        email: `extra${i}@example.com`,
+        password: 'safe-password-x',
+        emailVerified: true,
+      }),
+    );
+  }
+  for (let i = 0; i < 4; i += 1) {
+    const res = await request(server)
+      .post(`/api/projects/${project._id}/members`)
+      .set(auth(owner))
+      .send({ email: extraUsers[i].email });
+    assert.equal(res.status, 200);
+  }
+  // 6th member is rejected
+  const blockedMember = await request(server)
+    .post(`/api/projects/${project._id}/members`)
+    .set(auth(owner))
+    .send({ email: extraUsers[4].email });
+  assert.equal(blockedMember.status, 403);
+
+  // Upgrade owner to Pro -> 4th project and 6th member both allowed
+  await User.findByIdAndUpdate(owner._id, {
+    $set: {
+      plan: 'pro',
+      billingCycle: 'monthly',
+      planExpiresAt: new Date(Date.now() + 86400000),
+    },
+  });
+  const proProject = await request(server)
+    .post('/api/projects')
+    .set(auth(owner))
+    .send({ name: 'Pro Project 4' });
+  assert.equal(proProject.status, 201);
+
+  const proMember = await request(server)
+    .post(`/api/projects/${project._id}/members`)
+    .set(auth(owner))
+    .send({ email: extraUsers[4].email });
+  assert.equal(proMember.status, 200);
 });

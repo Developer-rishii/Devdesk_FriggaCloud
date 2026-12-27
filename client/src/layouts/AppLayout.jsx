@@ -25,6 +25,7 @@ function getPageTitle(pathname) {
   if (pathname.startsWith('/projects')) return 'Projects';
   if (pathname.startsWith('/tasks')) return 'Tasks';
   if (pathname.startsWith('/kanban')) return 'Kanban Board';
+  if (pathname.startsWith('/billing')) return 'Billing & Plans';
   if (pathname.startsWith('/profile')) return 'Profile';
   return 'Dashboard';
 }
@@ -244,6 +245,25 @@ export function AppLayout() {
                   <rect x="17" y="4" width="4" height="13" rx="1" />
                 </svg>
                 <span className={sidebarCollapsed ? 'lg:hidden' : ''}>Kanban Board</span>
+              </NavLink>
+
+              <NavLink
+                to="/billing"
+                title="Billing & Plans"
+                className={navLinkClass}
+                onClick={() => setSidebarOpen(false)}
+              >
+                <svg
+                  className="w-4 h-4 shrink-0"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                >
+                  <rect x="2" y="5" width="20" height="14" rx="2" />
+                  <line x1="2" y1="10" x2="22" y2="10" />
+                </svg>
+                <span className={sidebarCollapsed ? 'lg:hidden' : ''}>Billing</span>
               </NavLink>
             </nav>
           </div>

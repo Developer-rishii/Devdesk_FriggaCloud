@@ -82,10 +82,49 @@ and Google OAuth 2.0:
 | `GET` | `/api/auth/me` | Get authenticated user profile |
 | `PATCH` | `/api/auth/profile` | Update name, avatar, or cover banner |
 
+### Workspace Plans & Razorpay Checkout (Test Mode)
+
+DevDesk supports flat per-account one-time workspace passes priced exclusively on
+the server in INR paise (no per-seat multiplication and no recurring billing):
+
+| Plan | Monthly (30 days) | Yearly (365 days) | Project / Member Limits | Dashboard Insights |
+| --- | --- | --- | --- | --- |
+| Starter | Free | Free | 3 owned projects, 5 members/project | Disabled |
+| Pro Team | ₹999 (`99900` paise) | ₹9,588 (`958800` paise) | Unlimited projects, 25 members/project | Enabled |
+| Enterprise | ₹2,499 (`249900` paise) | ₹23,988 (`2398800` paise) | Unlimited projects & members | Enabled |
+
+Configure these variables in `server/.env` (see `server/.env.example`):
+
+- `RAZORPAY_KEY_ID` — Razorpay Test Mode key ID (`rzp_test_...`).
+- `RAZORPAY_KEY_SECRET` — Razorpay Test Mode key secret (used to create orders and verify Checkout HMAC signatures).
+- `RAZORPAY_WEBHOOK_SECRET` — Webhook secret configured in the Razorpay Dashboard for `POST /api/payments/webhook`.
+
+#### Webhook Setup
+
+Point Razorpay webhooks to `POST /api/payments/webhook` (mounted with raw JSON
+body parsing before `express.json()` so HMAC verification matches the exact
+payload) and subscribe to:
+
+- `payment.captured` — idempotently marks the order captured and activates/extends the user's plan.
+- `payment.failed` — records the failed attempt without altering the user's current plan.
+- `refund.processed` (and `payment.refunded`) — marks the payment refunded and downgrades the account to Starter unless a newer active captured payment exists.
+
+#### Payment Endpoints
+
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| `GET` | `/api/payments/plans` | Public flat-workspace INR plan catalog |
+| `POST` | `/api/payments/orders` | Create a server-priced Razorpay INR order (auth required) |
+| `POST` | `/api/payments/verify` | Verify Checkout HMAC signature and activate plan (auth required) |
+| `GET` | `/api/payments/history` | List authenticated user's payment history (auth required) |
+| `POST` | `/api/payments/webhook` | Raw-body HMAC-verified Razorpay webhook receiver |
+
 ## Verification
 
 ```sh
 npm run build --prefix client
 npm test --prefix server
+npm run lint --prefix server
+npm run lint --prefix client
 ```
 

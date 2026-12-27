@@ -1,5 +1,7 @@
+import { getEffectivePlan } from '../config/planCatalog.js';
 import { Project } from '../models/Project.model.js';
 import { Task } from '../models/Task.model.js';
+import { User } from '../models/User.model.js';
 
 const PRIORITY_RANK = { Critical: 0, High: 1, Medium: 2, Low: 3 };
 const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -87,6 +89,10 @@ function buildRecentActivity(tasks, projects) {
  * Aggregate dashboard metrics, charts, priority tasks, and activity from MongoDB.
  */
 export async function getDashboardOverview(userId) {
+  const user = await User.findById(userId);
+  const plan = getEffectivePlan(user);
+  const insightsEnabled = Boolean(plan.entitlements.insightsEnabled);
+
   const projects = await Project.find({
     $or: [{ owner: userId }, { members: userId }],
   })
@@ -169,8 +175,24 @@ export async function getDashboardOverview(userId) {
     },
     statusDistribution,
     projectProgress,
-    weeklyActivity: buildWeeklyActivity(tasks),
+    weeklyActivity: insightsEnabled ? buildWeeklyActivity(tasks) : [],
     highPriorityTasks,
     recentActivity: buildRecentActivity(tasks, projects),
+    insights: {
+      enabled: insightsEnabled,
+      plan: plan.id,
+      completionRate:
+        tasks.length > 0
+          ? Math.round((statusDistribution.Completed / tasks.length) * 100)
+          : 0,
+      overdueCount: insightsEnabled
+        ? tasks.filter(
+            (task) =>
+              task.status !== 'Completed' &&
+              task.dueDate &&
+              new Date(task.dueDate) < new Date(),
+          ).length
+        : null,
+    },
   };
 }

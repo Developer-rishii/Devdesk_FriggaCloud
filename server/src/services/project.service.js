@@ -1,3 +1,4 @@
+import { getEffectivePlan } from '../config/planCatalog.js';
 import { Project } from '../models/Project.model.js';
 import { Task } from '../models/Task.model.js';
 import { User } from '../models/User.model.js';
@@ -54,6 +55,18 @@ function requireOwner(project, userId) {
 }
 
 export async function createProject(input, ownerId) {
+  const owner = await User.findById(ownerId);
+  const plan = getEffectivePlan(owner);
+  if (plan.entitlements.maxProjects !== null) {
+    const ownedCount = await Project.countDocuments({ owner: ownerId });
+    if (ownedCount >= plan.entitlements.maxProjects) {
+      throw new AppError(
+        `Your ${plan.name} plan allows up to ${plan.entitlements.maxProjects} projects. Upgrade to Pro Team for unlimited projects.`,
+        403,
+      );
+    }
+  }
+
   const project = await Project.create({ ...input, owner: ownerId });
   return serializeProject(project);
 }
@@ -120,6 +133,18 @@ export async function addProjectMember(projectId, userId, email) {
     (project.members || []).some((existing) => idOf(existing) === idOf(member))
   ) {
     throw new AppError('This user is already a project member.', 409);
+  }
+
+  const owner = await User.findById(idOf(project.owner));
+  const plan = getEffectivePlan(owner);
+  if (
+    plan.entitlements.maxMembersPerProject !== null &&
+    (project.members || []).length >= plan.entitlements.maxMembersPerProject
+  ) {
+    throw new AppError(
+      `Your ${plan.name} plan allows up to ${plan.entitlements.maxMembersPerProject} members per project. Upgrade your plan to add more members.`,
+      403,
+    );
   }
 
   project.members.push(member._id);

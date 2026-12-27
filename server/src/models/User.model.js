@@ -1,5 +1,6 @@
 import bcrypt from 'bcrypt';
 import mongoose from 'mongoose';
+import { getEffectivePlan } from '../config/planCatalog.js';
 
 const SALT_ROUNDS = 10;
 
@@ -68,6 +69,20 @@ const userSchema = new mongoose.Schema(
       type: String,
       default: '',
     },
+    plan: {
+      type: String,
+      enum: ['starter', 'pro', 'enterprise'],
+      default: 'starter',
+    },
+    billingCycle: {
+      type: String,
+      enum: ['monthly', 'yearly', null],
+      default: null,
+    },
+    planExpiresAt: {
+      type: Date,
+      default: null,
+    },
   },
   {
     timestamps: true,
@@ -99,6 +114,7 @@ userSchema.methods.comparePassword = function comparePassword(candidatePassword)
 };
 
 userSchema.methods.toSafeObject = function toSafeObject() {
+  const effectivePlan = getEffectivePlan(this);
   return {
     id: this._id.toString(),
     name: this.name,
@@ -108,6 +124,10 @@ userSchema.methods.toSafeObject = function toSafeObject() {
     emailVerified: this.emailVerified,
     avatarUrl: this.avatarUrl || '',
     coverUrl: this.coverUrl || '',
+    plan: effectivePlan.id,
+    billingCycle: effectivePlan.id === 'starter' ? null : this.billingCycle || null,
+    planExpiresAt: effectivePlan.id === 'starter' ? null : this.planExpiresAt || null,
+    entitlements: effectivePlan.entitlements,
     createdAt: this.createdAt,
   };
 };
