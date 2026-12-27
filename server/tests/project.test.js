@@ -47,6 +47,7 @@ const users = new Map(
 );
 const projects = new Map();
 const originalProjectCreate = Project.create;
+const originalProjectCountDocuments = Project.countDocuments;
 const originalProjectFind = Project.find;
 const originalProjectFindById = Project.findById;
 const originalTaskExists = Task.exists;
@@ -101,6 +102,12 @@ before(() => {
   User.findOne = async ({ email }) =>
     [...users.values()].find((user) => user.email === email) || null;
   Project.create = async (input) => createProjectRecord(input);
+  Project.countDocuments = async (query = {}) =>
+    [...projects.values()].filter((project) => {
+      if (!query.owner) return true;
+      const projectOwnerId = project.owner?._id || project.owner;
+      return projectOwnerId?.toString() === query.owner.toString();
+    }).length;
   Project.find = () => ({
     populate() {
       return this;
@@ -127,6 +134,7 @@ beforeEach(() => {
 
 after(() => {
   Project.create = originalProjectCreate;
+  Project.countDocuments = originalProjectCountDocuments;
   Project.find = originalProjectFind;
   Project.findById = originalProjectFindById;
   Task.exists = originalTaskExists;

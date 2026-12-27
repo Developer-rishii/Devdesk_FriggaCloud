@@ -49,10 +49,82 @@ Authenticated browser writes use the session cookie and must originate from
 the configured `CLIENT_URL`; API clients using Bearer tokens are not subject
 to the cookie Origin check.
 
+### Unified Authentication & Google OAuth 2.0
+
+DevDesk uses a single unified JWT session system (`devdesk_token` HTTP-only cookie
+or `Authorization: Bearer <token>`) across email/password OTP login, password reset,
+and Google OAuth 2.0:
+
+- Configure `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, and `GOOGLE_CALLBACK_URL`
+  in `server/.env` (see `server/.env.example`).
+- Google OAuth uses stateless HMAC-signed `state` cookies for CSRF protection and
+  requires a Google-verified email.
+- Existing local email accounts are never auto-linked on Google sign-in; users
+  must confirm linking with their existing password (`POST /api/auth/google/link`).
+- Forgot password (`POST /api/auth/forgot-password`) sends a 15-minute reset link
+  for password-enabled accounts and guides Google-only accounts to sign in with Google
+  while returning the same generic response.
+
+#### Authentication Endpoints
+
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| `POST` | `/api/auth/register` | Start registration & send 6-digit email OTP |
+| `POST` | `/api/auth/register/verify` | Verify registration OTP & issue JWT cookie |
+| `POST` | `/api/auth/login` | Verify credentials & send 6-digit login OTP |
+| `POST` | `/api/auth/login/verify` | Verify login OTP & issue JWT cookie |
+| `POST` | `/api/auth/forgot-password` | Request password reset (or Google sign-in notice) |
+| `POST` | `/api/auth/reset-password` | Reset password with valid expiring token |
+| `GET` | `/api/auth/google` | Initiate Google OAuth 2.0 flow |
+| `GET` | `/api/auth/google/callback` | Handle Google callback & issue JWT cookie |
+| `POST` | `/api/auth/google/link` | Explicitly link Google account with password |
+| `POST` | `/api/auth/logout` | Clear `devdesk_token` cookie |
+| `GET` | `/api/auth/me` | Get authenticated user profile |
+| `PATCH` | `/api/auth/profile` | Update name, avatar, or cover banner |
+
+### Workspace Plans & Razorpay Checkout (Test Mode)
+
+DevDesk supports flat per-account one-time workspace passes priced exclusively on
+the server in INR paise (no per-seat multiplication and no recurring billing):
+
+| Plan | Monthly (30 days) | Yearly (365 days) | Project / Member Limits | Dashboard Insights |
+| --- | --- | --- | --- | --- |
+| Starter | Free | Free | 3 owned projects, 5 members/project | Disabled |
+| Pro Team | ₹999 (`99900` paise) | ₹9,588 (`958800` paise) | Unlimited projects, 25 members/project | Enabled |
+| Enterprise | ₹2,499 (`249900` paise) | ₹23,988 (`2398800` paise) | Unlimited projects & members | Enabled |
+
+Configure these variables in `server/.env` (see `server/.env.example`):
+
+- `RAZORPAY_KEY_ID` — Razorpay Test Mode key ID (`rzp_test_...`).
+- `RAZORPAY_KEY_SECRET` — Razorpay Test Mode key secret (used to create orders and verify Checkout HMAC signatures).
+- `RAZORPAY_WEBHOOK_SECRET` — Webhook secret configured in the Razorpay Dashboard for `POST /api/payments/webhook`.
+
+#### Webhook Setup
+
+Point Razorpay webhooks to `POST /api/payments/webhook` (mounted with raw JSON
+body parsing before `express.json()` so HMAC verification matches the exact
+payload) and subscribe to:
+
+- `payment.captured` — idempotently marks the order captured and activates/extends the user's plan.
+- `payment.failed` — records the failed attempt without altering the user's current plan.
+- `refund.processed` (and `payment.refunded`) — marks the payment refunded and downgrades the account to Starter unless a newer active captured payment exists.
+
+#### Payment Endpoints
+
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| `GET` | `/api/payments/plans` | Public flat-workspace INR plan catalog |
+| `POST` | `/api/payments/orders` | Create a server-priced Razorpay INR order (auth required) |
+| `POST` | `/api/payments/verify` | Verify Checkout HMAC signature and activate plan (auth required) |
+| `GET` | `/api/payments/history` | List authenticated user's payment history (auth required) |
+| `POST` | `/api/payments/webhook` | Raw-body HMAC-verified Razorpay webhook receiver |
+
 ## Verification
 
 ```sh
 npm run build --prefix client
 npm test --prefix server
+npm run lint --prefix server
+npm run lint --prefix client
 ```
 

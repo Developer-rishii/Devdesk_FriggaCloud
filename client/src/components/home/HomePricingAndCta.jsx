@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import mobileTriage from '../../assets/mobile-triage.png';
 import { useAuth } from '../../hooks/useAuth.js';
+import { HomeFooter } from './HomeFooter.jsx';
 
 export function HomePricingAndCta() {
   const [billing, setBilling] = useState('monthly');
@@ -27,27 +28,27 @@ export function HomePricingAndCta() {
       name: 'Pro Team',
       monthly: '₹999',
       annual: '₹799',
-      period: '/ seat / mo',
+      period: '/ mo · flat workspace',
       badge: 'Most Popular',
       features: [
         'Unlimited projects & tasks',
-        'GitHub PR & commit sync',
-        'Sprint Gantt & velocity charts',
+        'Up to 25 members per project',
+        'Dashboard activity insights',
       ],
-      cta: 'Start 14-Day Trial',
+      cta: 'Upgrade to Pro',
       featured: true,
     },
     {
       name: 'Enterprise',
       monthly: '₹2,499',
       annual: '₹1,999',
-      period: '/ seat / mo',
+      period: '/ mo · flat workspace',
       features: [
-        'SAML SSO & audit logs',
-        'Custom SLA & triage rules',
-        'Dedicated onboarding engineer',
+        'Unlimited projects & tasks',
+        'Unlimited members per project',
+        'Full insights & priority support',
       ],
-      cta: 'Contact Sales',
+      cta: 'Upgrade to Enterprise',
       featured: false,
     },
   ];
@@ -133,7 +134,13 @@ export function HomePricingAndCta() {
                   </ul>
                 </div>
                 <Link
-                  to={dashboardPath}
+                  to={
+                    plan.name === 'Starter'
+                      ? dashboardPath
+                      : isAuthenticated
+                        ? `/billing?cycle=${billing === 'annual' ? 'yearly' : 'monthly'}`
+                        : '/register'
+                  }
                   className={`w-full inline-flex items-center justify-center px-4 py-2.5 rounded-full text-sm font-medium transition-all ${
                     plan.featured
                       ? 'tactile-cobalt bg-light-primary text-light-on-primary'
@@ -194,32 +201,7 @@ export function HomePricingAndCta() {
         </div>
       </section>
 
-      <footer className="border-t border-light-outline-variant bg-light-surface-container-lowest py-6 px-6">
-        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-2">
-            <svg width="22" height="22" viewBox="0 0 28 28" fill="none" aria-hidden="true">
-              <rect width="28" height="28" rx="8" fill="#004AC6" />
-              <path
-                d="M8.5 9.5H14.5C17.2614 9.5 19.5 11.7386 19.5 14.5C19.5 17.2614 17.2614 19.5 14.5 19.5H8.5V9.5Z"
-                stroke="white"
-                strokeWidth="2.2"
-                strokeLinejoin="round"
-              />
-              <circle cx="13.5" cy="14.5" r="2" fill="white" />
-            </svg>
-            <span className="text-sm font-medium text-light-on-surface">DevDesk</span>
-            <span className="text-xs text-light-on-surface-variant">
-              · Built for small software teams
-            </span>
-          </div>
-          <div className="flex flex-wrap items-center gap-6 text-xs font-medium text-light-on-surface-variant">
-            <Link to="/dashboard" className="hover:text-light-on-surface">Dashboard</Link>
-            <Link to="/projects" className="hover:text-light-on-surface">Projects</Link>
-            <Link to="/tasks" className="hover:text-light-on-surface">Tasks</Link>
-            <Link to="/kanban" className="hover:text-light-on-surface">Kanban Board</Link>
-          </div>
-        </div>
-      </footer>
+      <HomeFooter />
     </>
   );
 }

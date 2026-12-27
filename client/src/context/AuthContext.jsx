@@ -2,6 +2,7 @@ import React from 'react';
 import { useCallback, useEffect, useState } from 'react';
 import {
   fetchCurrentUser,
+  linkGoogleAccountRequest,
   loginUser,
   logoutUser,
   registerUser,
@@ -64,6 +65,12 @@ export function AuthProvider({ children }) {
     return data;
   }, []);
 
+  const linkGoogleAccount = useCallback(async (password) => {
+    const data = await linkGoogleAccountRequest(password);
+    setUser(data.user);
+    return data;
+  }, []);
+
   return (
     <AuthContext.Provider
       value={{
@@ -74,6 +81,7 @@ export function AuthProvider({ children }) {
         verifyRegistration,
         login,
         verifyLogin,
+        linkGoogleAccount,
         logout,
         updateProfile,
         checkAuth,
