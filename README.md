@@ -1,130 +1,227 @@
 # DevDesk
 
-DevDesk is a MERN-stack developer task and issue management application. This
-repository contains a React client and an Express API server.
+DevDesk is a full-stack **MERN** (MongoDB, Express, React, Node.js) developer task, project, and issue management platform built as a software engineering project for the **Frigga Cloud Software Developer Intern** assessment.
 
-## Project structure
+It combines secure unified authentication (Email/Password + 6-digit Email OTP + Google OAuth 2.0 + Password Reset), role-aware project and task collaboration, a drag-and-drop Kanban board, an analytics dashboard, user profile management, and flat-workspace Razorpay Test Mode billing.
 
-- `client/` — React application built with Vite.
-- `server/` — Express API, Mongoose configuration, and server tests.
+> **Live Demo:** `TODO: Add live frontend URL` · **API URL:** `TODO: Add live Render backend URL`
 
-The source folders are organized by responsibility. Keep request handling in
-controllers and routes, database access in models/services, and shared helpers
-in `utils`.
+---
 
-## Getting started
+## Problem Statement
 
-### Client
+Small engineering teams often juggle spreadsheets, chat threads, and disconnected issue trackers to manage sprints, bugs, and project ownership. DevDesk provides a single lightweight workspace where teams can:
 
-```sh
-npm install --prefix client
-npm run dev --prefix client
+- Authenticate securely with verified email identities (Email OTP or Google OAuth 2.0).
+- Create projects, invite existing team members, and enforce owner/member permissions.
+- Track tasks and bug reports across list views and a visual Kanban board.
+- Collaborate with task-level comments and monitor delivery health on a live dashboard.
+- Upgrade workspace capacity with transparent flat-rate INR passes via Razorpay.
+
+---
+
+## Feature Status Overview
+
+| Feature | Status | Notes |
+| --- | --- | --- |
+| Marketing Home Page & Pricing | **Implemented** | Hero, workflow/telemetry sections, pricing cards, footer, 404 page |
+| Email/Password Registration & Login + 6-Digit Email OTP | **Implemented** | Persistent OTP limits, 10-min expiry, 60-sec resend cooldown, SMTP via Nodemailer |
+| Unified Google OAuth 2.0 + Explicit Account Linking | **Implemented** | Stateless HMAC-signed `state` cookie, never auto-links unverified local emails |
+| Forgot Password & Reset Password | **Implemented** | 15-min expiring token; generic response for Google-only accounts |
+| Profile Management (Name, Avatar, Cover Banner) | **Implemented** | Base64/HTTP(S) image validation; client-side canvas compression |
+| Project Management (CRUD + Member Management) | **Implemented** | Owner-only edits/deletes/member management; safe delete check when tasks exist |
+| Task & Bug Management (CRUD, Search, Filter, Sort) | **Implemented** | Filter by project, status, priority, assignee, keyword (escaped regex), sort |
+| Kanban Board | **Implemented** | Visual status columns (`Todo`, `In Progress`, `In Review`, `Completed`) |
+| Task Comments | **Implemented** | List/add comments for project members; author-only deletion; cascade on task delete |
+| Analytics Dashboard | **Implemented** | Project/task KPIs, status distribution, recent activity, paid-plan insights gating |
+| Razorpay One-Time Workspace Plans & Webhooks | **Implemented (Test Mode)** | Server-priced INR orders, Checkout HMAC verify, idempotent webhooks, plan limits |
+| Live SMTP & Live Razorpay Dashboard Verification | **Partially Implemented** | Automated tests use stubs/mocks; real external provider walkthrough pending |
+| Cloud Object Storage (e.g., Cloudinary/S3) for Images | **Planned** | Currently stored as validated data URLs (up to ~2 MB) or HTTP(S) URLs |
+| Automated Frontend Tests (Vitest/Playwright) | **Planned** | Backend has 50 automated tests; frontend currently relies on ESLint + Vite build |
+| Audit Logs, CSV Export & SAML SSO | **Planned** | Not yet implemented as backend APIs |
+
+---
+
+## Tech Stack
+
+### Frontend (`client/`)
+- **React 19** & **Vite 6**
+- **React Router DOM 7** (protected/public route guards)
+- **Tailwind CSS v4** (`@tailwindcss/vite`)
+- **Axios** (`withCredentials: true` for HTTP-only cookies)
+- **React Hook Form** + **Zod** (`@hookform/resolvers`)
+- **ESLint 9** & **Prettier 3**
+
+### Backend (`server/`)
+- **Node.js (ES Modules)** & **Express 4**
+- **MongoDB** & **Mongoose 8**
+- **JWT (`jsonwebtoken`)** & **bcrypt** (HTTP-only cookie + Bearer header support)
+- **Passport.js** (`passport-google-oauth20`) for Google OAuth 2.0
+- **Nodemailer** for SMTP Email OTP and password-reset emails
+- **Razorpay Node SDK** (`razorpay`) for order creation and payment/webhook HMAC verification
+- **Zod 4** for request validation
+- **Helmet**, **CORS**, **cookie-parser**, **express-rate-limit**
+- **Node Test Runner (`node --test`)**, **Supertest**, **mongodb-memory-server**
+
+---
+
+## Project Structure
+
+```text
+devdesk/
+├── client/                     # React + Vite frontend
+│   ├── src/
+│   │   ├── components/         # common, dashboard, home, kanban, payments, profile, projects, tasks
+│   │   ├── context/            # AuthContext, ToastContext
+│   │   ├── hooks/              # useAuth, useToast
+│   │   ├── layouts/            # AppLayout (fixed navbar + collapsible sidebar), AuthLayout
+│   │   ├── pages/              # 16 route pages (Home, Auth, Dashboard, Projects, Tasks, Kanban, Billing, Profile, 404)
+│   │   ├── services/           # Axios API client & domain services
+│   │   └── App.jsx             # Router configuration
+│   ├── package.json
+│   └── vite.config.js          # Dev proxy (/api -> http://localhost:5000)
+├── server/                     # Express + Mongoose backend
+│   ├── src/
+│   │   ├── config/             # database.js, passport.js, planCatalog.js
+│   │   ├── controllers/        # auth, dashboard, googleAuth, health, payment, project, task, taskComment
+│   │   ├── middleware/         # auth, csrf, error, rateLimit
+│   │   ├── models/             # User, Project, Task, TaskComment, Payment, LoginChallenge, EmailOtpGuard
+│   │   ├── routes/             # Express routers mounted under /api/*
+│   │   ├── services/           # Business logic & external integrations
+│   │   ├── utils/              # AppError, authCookies, jwt, seed scripts
+│   │   ├── validators/         # Zod schemas
+│   │   ├── app.js              # Express app setup (middleware + routes)
+│   │   └── server.js           # DB-first startup listener
+│   ├── tests/                  # Isolated MongoDB test runner + 8 test files (50 tests)
+│   ├── .env.example
+│   └── package.json
+└── docs/
+    ├── PROJECT_DOCUMENTATION.md
+    ├── API_DOCUMENTATION.md
+    ├── TESTING.md
+    └── CODE0_USAGE.md
 ```
 
-### Server
+---
 
-Copy `server/.env.example` to `server/.env`, set `MONGODB_URI` to a reachable
-MongoDB connection string, and then run:
+## Screenshots
+
+> `TODO`: Capture fresh screenshots from your running app and commit them under `docs/screenshots/` to replace the placeholders below.
+
+| View | Screenshot |
+| --- | --- |
+| Landing Page & Pricing | `TODO: docs/screenshots/home.png` |
+| Sign In / Email OTP | `TODO: docs/screenshots/login.png` |
+| Analytics Dashboard | `TODO: docs/screenshots/dashboard.png` |
+| Projects & Members | `TODO: docs/screenshots/projects.png` |
+| Kanban Board | `TODO: docs/screenshots/kanban.png` |
+| Billing & Razorpay Plans | `TODO: docs/screenshots/billing.png` |
+| User Profile | `TODO: docs/screenshots/profile.png` |
+
+---
+
+## Getting Started
+
+### Prerequisites
+- **Node.js** v18+ (tested with Node.js v22)
+- **npm**
+- **MongoDB** (local instance or MongoDB Atlas cluster)
+
+### 1. Clone the repository
+
+```sh
+git clone https://github.com/Developer-rishii/Devdesk_FriggaCloud.git
+cd devdesk
+```
+
+### 2. Configure Backend Environment Variables
+
+Copy `server/.env.example` to `server/.env` and fill in your credentials (never commit `.env`):
+
+```env
+PORT=5000
+MONGODB_URI=mongodb+srv://<username>:<password>@cluster0.mongodb.net/devdesk
+JWT_SECRET=replace-with-a-long-random-secret
+JWT_EXPIRES_IN=7d
+CLIENT_URL=http://localhost:5173
+
+# SMTP / Nodemailer (required for Email OTP & Forgot Password)
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=465
+SMTP_SECURE=true
+SMTP_USER=your-sender@gmail.com
+SMTP_PASS=your-new-app-password
+SMTP_FROM=DevDesk <your-sender@gmail.com>
+
+# Google OAuth 2.0
+GOOGLE_CLIENT_ID=your-google-oauth-client-id.apps.googleusercontent.com
+GOOGLE_CLIENT_SECRET=your-google-oauth-client-secret
+GOOGLE_CALLBACK_URL=http://localhost:5000/api/auth/google/callback
+
+# Razorpay (Test Mode)
+RAZORPAY_KEY_ID=rzp_test_your_key_id
+RAZORPAY_KEY_SECRET=your_razorpay_key_secret
+RAZORPAY_WEBHOOK_SECRET=your_razorpay_webhook_secret
+```
+
+Optional frontend variable (only needed when frontend and backend are hosted on different origins):
+
+```env
+VITE_API_URL=https://<your-backend-url>/api
+```
+
+In local development, `client/vite.config.js` proxies `/api` to `http://localhost:5000`.
+
+### 3. Install Dependencies
 
 ```sh
 npm install --prefix server
+npm install --prefix client
+```
+
+### 4. Run the Application
+
+Start the backend API server (connects to MongoDB before listening):
+
+```sh
 npm run dev --prefix server
 ```
 
-The API listens on `PORT` (default `5000`). `GET /api/health` returns the
-service health status. The server connects to MongoDB before accepting
-connections.
-
-### Email verification and SMTP
-
-Password sign-in and account registration require a one-time code sent to the
-address being verified. Configure `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`,
-`SMTP_USER`, `SMTP_PASS`, and optionally `SMTP_FROM` in `server/.env` (or your
-deployment secret manager). For Gmail, use `smtp.gmail.com`, port `465`, secure
-TLS, your sender address, and a newly generated Google app password. Never
-commit real SMTP credentials. Codes expire after 10 minutes; email requests
-have a 60-second resend cooldown and are limited per address.
-
-Authenticated browser writes use the session cookie and must originate from
-the configured `CLIENT_URL`; API clients using Bearer tokens are not subject
-to the cookie Origin check.
-
-### Unified Authentication & Google OAuth 2.0
-
-DevDesk uses a single unified JWT session system (`devdesk_token` HTTP-only cookie
-or `Authorization: Bearer <token>`) across email/password OTP login, password reset,
-and Google OAuth 2.0:
-
-- Configure `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, and `GOOGLE_CALLBACK_URL`
-  in `server/.env` (see `server/.env.example`).
-- Google OAuth uses stateless HMAC-signed `state` cookies for CSRF protection and
-  requires a Google-verified email.
-- Existing local email accounts are never auto-linked on Google sign-in; users
-  must confirm linking with their existing password (`POST /api/auth/google/link`).
-- Forgot password (`POST /api/auth/forgot-password`) sends a 15-minute reset link
-  for password-enabled accounts and guides Google-only accounts to sign in with Google
-  while returning the same generic response.
-
-#### Authentication Endpoints
-
-| Method | Endpoint | Purpose |
-| --- | --- | --- |
-| `POST` | `/api/auth/register` | Start registration & send 6-digit email OTP |
-| `POST` | `/api/auth/register/verify` | Verify registration OTP & issue JWT cookie |
-| `POST` | `/api/auth/login` | Verify credentials & send 6-digit login OTP |
-| `POST` | `/api/auth/login/verify` | Verify login OTP & issue JWT cookie |
-| `POST` | `/api/auth/forgot-password` | Request password reset (or Google sign-in notice) |
-| `POST` | `/api/auth/reset-password` | Reset password with valid expiring token |
-| `GET` | `/api/auth/google` | Initiate Google OAuth 2.0 flow |
-| `GET` | `/api/auth/google/callback` | Handle Google callback & issue JWT cookie |
-| `POST` | `/api/auth/google/link` | Explicitly link Google account with password |
-| `POST` | `/api/auth/logout` | Clear `devdesk_token` cookie |
-| `GET` | `/api/auth/me` | Get authenticated user profile |
-| `PATCH` | `/api/auth/profile` | Update name, avatar, or cover banner |
-
-### Workspace Plans & Razorpay Checkout (Test Mode)
-
-DevDesk supports flat per-account one-time workspace passes priced exclusively on
-the server in INR paise (no per-seat multiplication and no recurring billing):
-
-| Plan | Monthly (30 days) | Yearly (365 days) | Project / Member Limits | Dashboard Insights |
-| --- | --- | --- | --- | --- |
-| Starter | Free | Free | 3 owned projects, 5 members/project | Disabled |
-| Pro Team | ₹999 (`99900` paise) | ₹9,588 (`958800` paise) | Unlimited projects, 25 members/project | Enabled |
-| Enterprise | ₹2,499 (`249900` paise) | ₹23,988 (`2398800` paise) | Unlimited projects & members | Enabled |
-
-Configure these variables in `server/.env` (see `server/.env.example`):
-
-- `RAZORPAY_KEY_ID` — Razorpay Test Mode key ID (`rzp_test_...`).
-- `RAZORPAY_KEY_SECRET` — Razorpay Test Mode key secret (used to create orders and verify Checkout HMAC signatures).
-- `RAZORPAY_WEBHOOK_SECRET` — Webhook secret configured in the Razorpay Dashboard for `POST /api/payments/webhook`.
-
-#### Webhook Setup
-
-Point Razorpay webhooks to `POST /api/payments/webhook` (mounted with raw JSON
-body parsing before `express.json()` so HMAC verification matches the exact
-payload) and subscribe to:
-
-- `payment.captured` — idempotently marks the order captured and activates/extends the user's plan.
-- `payment.failed` — records the failed attempt without altering the user's current plan.
-- `refund.processed` (and `payment.refunded`) — marks the payment refunded and downgrades the account to Starter unless a newer active captured payment exists.
-
-#### Payment Endpoints
-
-| Method | Endpoint | Purpose |
-| --- | --- | --- |
-| `GET` | `/api/payments/plans` | Public flat-workspace INR plan catalog |
-| `POST` | `/api/payments/orders` | Create a server-priced Razorpay INR order (auth required) |
-| `POST` | `/api/payments/verify` | Verify Checkout HMAC signature and activate plan (auth required) |
-| `GET` | `/api/payments/history` | List authenticated user's payment history (auth required) |
-| `POST` | `/api/payments/webhook` | Raw-body HMAC-verified Razorpay webhook receiver |
-
-## Verification
+Start the frontend Vite dev server in a separate terminal:
 
 ```sh
-npm run build --prefix client
+npm run dev --prefix client
+```
+
+- Frontend: `http://localhost:5173`
+- Backend API: `http://localhost:5000`
+- Health check: `http://localhost:5000/api/health` → `{ "status": "ok" }`
+
+### Optional Seed Scripts
+
+```sh
+npm run seed:users --prefix server
+npm run seed:sample --prefix server
+```
+
+---
+
+## Verification Commands
+
+```sh
 npm test --prefix server
 npm run lint --prefix server
 npm run lint --prefix client
+npm run build --prefix client
 ```
 
+See [docs/TESTING.md](docs/TESTING.md) for the full test suite breakdown and verified results (50 passed, 0 failed).
+
+---
+
+## Detailed Documentation
+
+- [Project Documentation](docs/PROJECT_DOCUMENTATION.md) — Objectives, modules, architecture, workflows, and database schema
+- [API Documentation](docs/API_DOCUMENTATION.md) — Endpoints, auth requirements, validation rules, and request/response examples
+- [Testing Documentation](docs/TESTING.md) — Test strategy, test cases, verified results, and known limitations
+- [Code0 AI Development Usage](docs/CODE0_USAGE.md) — Recorded AI-assisted development activities and evidence
