@@ -6,6 +6,8 @@
   "scripts": {
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
+    "seed:users": "node src/utils/seedTestUsers.js",
+    "seed:sample": "node src/utils/seedSampleData.js",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

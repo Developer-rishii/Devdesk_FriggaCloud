@@ -3,7 +3,7 @@ import { useAuth } from '../../hooks/useAuth.js';
 
 export function HomeNavbar() {
   const { isAuthenticated } = useAuth();
-  const appPath = isAuthenticated ? '/dashboard' : '/login';
+  const playStoreUrl = import.meta.env.VITE_PLAYSTORE_URL?.trim();
   const ctaPath = isAuthenticated ? '/dashboard' : '/register';
 
   return (
@@ -66,12 +66,23 @@ export function HomeNavbar() {
         </nav>
 
         <div className="flex items-center gap-2">
-          <Link
-            to={appPath}
-            className="hidden sm:inline-flex items-center px-3 py-1.5 rounded text-sm font-medium text-light-on-surface-variant hover:text-light-on-surface transition-colors"
-          >
-            Open App
-          </Link>
+          {playStoreUrl ? (
+            <a
+              href={playStoreUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hidden sm:inline-flex items-center px-3 py-1.5 rounded text-sm font-medium text-light-on-surface-variant hover:text-light-on-surface transition-colors"
+            >
+              Open App
+            </a>
+          ) : (
+            <Link
+              to="/404"
+              className="hidden sm:inline-flex items-center px-3 py-1.5 rounded text-sm font-medium text-light-on-surface-variant hover:text-light-on-surface transition-colors"
+            >
+              Open App
+            </Link>
+          )}
           <Link
             to={ctaPath}
             className="tactile-pill inline-flex items-center justify-center px-5 py-2 rounded-full bg-light-surface-container-lowest border-2 border-light-on-surface text-light-on-surface text-sm font-medium transition-transform whitespace-nowrap"
