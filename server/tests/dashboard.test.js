@@ -22,6 +22,25 @@ const testUser = {
   email: 'rushi@example.com',
   role: 'developer',
   emailVerified: true,
+  plan: 'pro',
+  billingCycle: 'monthly',
+  planExpiresAt: new Date(Date.now() + 86400000),
+  toSafeObject() {
+    return {
+      id: this._id,
+      name: this.name,
+      email: this.email,
+      role: this.role,
+    };
+  },
+};
+
+const starterUser = {
+  _id: '507f1f77bcf86cd799439099',
+  name: 'Starter User',
+  email: 'starter@example.com',
+  role: 'developer',
+  emailVerified: true,
   toSafeObject() {
     return {
       id: this._id,
@@ -49,7 +68,11 @@ function makeChain(items) {
 }
 
 before(() => {
-  User.findById = async (id) => (id === testUser._id ? testUser : null);
+  User.findById = async (id) => {
+    if (id === testUser._id) return testUser;
+    if (id === starterUser._id) return starterUser;
+    return null;
+  };
   Project.find = () => makeChain(mockProjects);
   Task.find = () => makeChain(mockTasks);
   server = app.listen(0);
@@ -172,4 +195,19 @@ test('GET /api/dashboard aggregates project and task metrics from MongoDB models
   assert.equal(response.body.projectProgress.length, 2);
   assert.equal(response.body.highPriorityTasks[0].priority, 'Critical');
   assert.equal(response.body.recentActivity.length, 5);
+  assert.equal(response.body.insights.enabled, true);
+  assert.equal(response.body.insights.plan, 'pro');
+});
+
+test('GET /api/dashboard gates weeklyActivity and overdueCount for starter users', async () => {
+  const token = signToken({ sub: starterUser._id, role: starterUser.role });
+  const response = await request(server)
+    .get('/api/dashboard')
+    .set('Authorization', `Bearer ${token}`);
+
+  assert.equal(response.status, 200);
+  assert.deepEqual(response.body.weeklyActivity, []);
+  assert.equal(response.body.insights.enabled, false);
+  assert.equal(response.body.insights.plan, 'starter');
+  assert.equal(response.body.insights.overdueCount, null);
 });
